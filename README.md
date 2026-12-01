@@ -1,3 +1,3 @@
-# NEBULA / SILK CHROME
+# NEBULA / SILK ROSE
 
-Two themes, six connected radial web hubs, stronger reactive strands, multiple metallic crawlers, and seven original face-free gradient-shaded SVG sculptures with CSS perspective and animation. The hero mirrors the full-screen web. Motion controls, project links and responsive navigation are preserved. No external runtime or reused mascot images. Browser appearance and performance require visual testing.
+Two rose themes; a sparse background with three desktop or two mobile web hubs, ten desktop or five mobile animated metallic spiders with red illuminated eyes; independent perspective-projected 96-node torus-knot graph with rotating connections and local cursor-driven rotation/deformation. Original project sculptures and site content preserved. Motion capped at approximately 30 fps, DPR 1.35, pauses for inactive tabs and reduced-motion preferences; offscreen hero rendering is skipped. No external runtime. Graph is abstract decorative topology, not measured data. Browser visual testing required.

@@ -5,20 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta
       name="description"
-      content="Saim Bashir is an entrepreneurial software engineer who builds app-based businesses with modern AI workflows."
+      content="Explore selected software engineering, applied AI, full-stack and mobile projects by Saim Bashir."
     >
-    <title>Saim Bashir | Entrepreneurial Software Engineer</title>
-    <script>
-      (function () {
-        var savedTheme = localStorage.getItem("theme");
-        var systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        document.documentElement.dataset.theme = savedTheme || systemTheme;
-      })();
-    </script>
+    <title>Saim Bashir | Software Engineering &amp; Applied AI</title>
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=typed-hero-1">
+    <link rel="stylesheet" href="styles.css?v=ember-1">
+    <link rel="stylesheet" href="ember.css?v=1">
   </head>
   <body>
     <header class="site-header">
@@ -27,7 +22,7 @@
       <nav class="nav-links" aria-label="Main navigation">
         <a href="#about">About</a>
         <a href="#experience">Experience</a>
-        <a href="#projects">Projects</a>
+        <a href="#selected-work">Projects</a>
         <a href="#skills">Skills</a>
         <a href="#foundation">Foundation</a>
         <a href="#contact">Contact</a>
@@ -46,13 +41,14 @@
 
     <main id="top">
       <section class="hero" aria-label="Saim Bashir introduction">
+        <canvas id="ember-network" aria-hidden="true"></canvas>
         <div class="avatar-wrap">
           <img src="assets/saim_picture.png" alt="Portrait of Saim Bashir">
         </div>
 
         <p class="status-pill">
           <span aria-hidden="true"></span>
-          Building profitable app ideas with AI-native speed
+          Software engineering · Applied AI · Product development
         </p>
 
         <h1
@@ -61,16 +57,15 @@
           data-name="Saim Bashir"
           aria-label="Hi, I am Saim Bashir"
         >
-          <span class="typed-prefix" aria-hidden="true"></span><span class="typed-name" aria-hidden="true"></span><span class="typing-cursor" aria-hidden="true"></span>
+          <span class="typed-prefix" aria-hidden="true">Hi, I am </span><span class="typed-name" aria-hidden="true">Saim Bashir</span>
         </h1>
-        <p class="role-line">From idea to app. From app to business.</p>
+        <p class="role-line">Building useful, intelligent software.</p>
         <p class="hero-lede">
-          Entrepreneurial software engineer using Claude, Codex, and product thinking to turn market problems
-          into MVPs, internal tools, AI workflows, and launch-ready software.
+          I explore applied AI, full-stack systems and mobile development through practical projects, thoughtful interfaces and iterative engineering.
         </p>
 
         <div class="hero-actions" aria-label="Primary actions">
-          <a class="button button-primary" href="#projects">
+          <a class="button button-primary" href="#selected-work">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 12h14"></path>
               <path d="m12 5 7 7-7 7"></path>
@@ -86,27 +81,14 @@
           </a>
         </div>
 
-        <div class="hero-stats" aria-label="Profile highlights">
-          <div>
-            <strong>MVP</strong>
-            <span>App-based businesses</span>
-          </div>
-          <div>
-            <strong>AI</strong>
-            <span>Claude + Codex</span>
-          </div>
-          <div>
-            <strong>Launch</strong>
-            <span>Concept to first users</span>
-          </div>
-        </div>
-
+        <div class="hero-stats" aria-label="Engineering focus"><div><strong>AI</strong><span>Applied intelligence</span></div><div><strong>API</strong><span>Full-stack systems</span></div><div><strong>UX</strong><span>Product engineering</span></div></div>
         <a class="scroll-cue" href="#about" aria-label="Scroll to about section">
           <span></span>
           Scroll down
         </a>
       </section>
 
+      <section id="selected-work" class="section ember-work"><div class="section-heading split-heading"><div><p class="eyebrow">01 / SELECTED WORK</p><h2>Engineering in practice.</h2></div><p>Explore the source, technical documentation and implementation details of four public development projects.</p></div><div class="ember-grid"><article class="ember-project"><div class="project-visual" aria-hidden="true"><span class="visual-index">01 / PROJECT</span><div class="iso-stack"><i></i><i></i><i></i></div><span class="visual-tag">Adaptive learning</span></div><div class="project-body"><p class="eyebrow">Adaptive learning</p><h3>CampusPath AI</h3><p>Student knowledge models, assessment evidence and cited course retrieval.</p><p class="project-tech">Python · FastAPI · PostgreSQL</p><a class="repo-link" href="https://github.com/saimbashir/CampusPath-AI">Explore source &amp; documentation <span aria-hidden="true">↗</span></a></div></article><article class="ember-project"><div class="project-visual" aria-hidden="true"><span class="visual-index">02 / PROJECT</span><div class="iso-stack"><i></i><i></i><i></i></div><span class="visual-tag">Human-in-the-loop AI</span></div><div class="project-body"><p class="eyebrow">Human-in-the-loop AI</p><h3>LifePilot AI</h3><p>Email summaries, editable drafts and an explicit approval workflow.</p><p class="project-tech">React · TypeScript · Gmail API</p><a class="repo-link" href="https://github.com/saimbashir/LifePilot-AI">Explore source &amp; documentation <span aria-hidden="true">↗</span></a></div></article><article class="ember-project"><div class="project-visual" aria-hidden="true"><span class="visual-index">03 / PROJECT</span><div class="iso-stack"><i></i><i></i><i></i></div><span class="visual-tag">Full-stack systems</span></div><div class="project-body"><p class="eyebrow">Full-stack systems</p><h3>SocietyOS</h3><p>Role-aware community management and responsive operational dashboards.</p><p class="project-tech">React · Express · PostgreSQL</p><a class="repo-link" href="https://github.com/saimbashir/SocietyOS-Web">Explore source &amp; documentation <span aria-hidden="true">↗</span></a></div></article><article class="ember-project"><div class="project-visual" aria-hidden="true"><span class="visual-index">04 / PROJECT</span><div class="iso-stack"><i></i><i></i><i></i></div><span class="visual-tag">Database engineering</span></div><div class="project-body"><p class="eyebrow">Database engineering</p><h3>CampusConnect</h3><p>Event registration, venue scheduling and transparent SQL reporting.</p><p class="project-tech">Node.js · JavaScript · SQL</p><a class="repo-link" href="https://github.com/saimbashir/CampusConnect-DB">Explore source &amp; documentation <span aria-hidden="true">↗</span></a></div></article></div><p class="work-note">Development and coursework projects; see each repository for validation and deployment limitations.</p></section>
       <section id="about" class="section about-section">
         <div class="section-heading split-heading">
           <div>
@@ -410,7 +392,7 @@
         <div class="section-heading center-heading">
           <p class="eyebrow">Contact</p>
           <h2>Let's talk about app businesses, MVPs, or software product roles</h2>
-          <p>Use the email now. LinkedIn, GitHub, and other links are intentionally left as placeholders for later.</p>
+          <p>Explore the public source repositories and project documentation on GitHub.</p>
         </div>
 
         <div class="contact-grid">
@@ -425,21 +407,9 @@
             <span>saimbashirkhan25@gmail.com</span>
           </a>
 
-          <a class="contact-card is-placeholder" href="#" aria-label="LinkedIn placeholder">
-            <span class="contact-icon">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M7 10v8"></path>
-                <path d="M7 7v.01"></path>
-                <path d="M11 18v-8"></path>
-                <path d="M11 13a3 3 0 0 1 6 0v5"></path>
-                <path d="M4 4h16v16H4z"></path>
-              </svg>
-            </span>
-            <strong>LinkedIn</strong>
-            <span>Add profile link later</span>
-          </a>
+          
 
-          <a class="contact-card is-placeholder" href="#" aria-label="GitHub placeholder">
+          <a class="contact-card" href="https://github.com/saimbashir" aria-label="GitHub profile">
             <span class="contact-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M9 19c-4 1.5-4-2.5-6-3"></path>
@@ -447,19 +417,10 @@
               </svg>
             </span>
             <strong>GitHub</strong>
-            <span>Add GitHub link later</span>
+            <span>View public repositories</span>
           </a>
 
-          <a class="contact-card is-placeholder" href="#" aria-label="Portfolio placeholder">
-            <span class="contact-icon">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 21s7-4.4 7-11a7 7 0 1 0-14 0c0 6.6 7 11 7 11Z"></path>
-                <circle cx="12" cy="10" r="2"></circle>
-              </svg>
-            </span>
-            <strong>Location</strong>
-            <span>Add city or remote status later</span>
-          </a>
+          
         </div>
 
         <a class="button button-primary final-cta" href="mailto:saimbashirkhan25@gmail.com">
@@ -477,6 +438,7 @@
       <a href="#top">Back to top</a>
     </footer>
 
-    <script src="script.js?v=typed-hero-1"></script>
+    <script src="script.js?v=ember-1"></script>
+    <script src="ember.js?v=1" defer></script>
   </body>
 </html>

@@ -1,23 +1,3 @@
-# Saim Bashir GitHub Pages Site
+# Nebula — interactive engineering portfolio
 
-Static portfolio site for Saim Bashir.
-
-## Profile photo
-
-The site uses:
-
-```text
-assets/saim_picture.png
-```
-
-Replace that file to update the portrait.
-
-## Publish on GitHub Pages
-
-Create a repository named after the GitHub account, for example:
-
-```text
-username.github.io
-```
-
-Upload these files to the repository root, then enable GitHub Pages from the repository settings if it is not already active.
+A static GitHub Pages portfolio with Midnight Violet and Pearl Lavender themes, CSS 3D project scenes, a cursor-responsive projected 3D network, original CampusPath AI rendered animated WebP characters, project filters, and accessible motion controls. No build or external runtime is required. Open index.html locally or use the GitHub Pages URL. Original project repositories and GitHub profile are unchanged. The character assets are pre-rendered loops, not interactive WebGL models. The canvas is a perspective projection of 3D geometry, and CSS scenes use perspective and 3D transforms. Offscreen canvas rendering and hidden-tab rendering are suspended. Reduced-motion and explicit pause are respected. Browser visual and performance testing should be completed after deployment.

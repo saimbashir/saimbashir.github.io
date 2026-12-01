@@ -35,3 +35,14 @@ body{isolation:isolate}#silk-web{position:fixed;inset:0;width:100%;height:100%;p
 .hero h1{font-size:clamp(3rem,5.8vw,5.3rem);margin:17px 0}
 @media(max-width:700px){.hero{padding-top:32px;padding-bottom:32px}.hero-photo{margin-bottom:20px;padding-left:6px}.hero-photo-frame{width:112px;height:112px;flex-basis:112px}.hero h1{font-size:clamp(3rem,12vw,4.6rem)}}
 @media(prefers-reduced-motion:reduce){.hero-photo-orbit{animation:none!important}}
+
+/* About: original system-architecture illustration, not a second portrait */
+.architecture-visual{width:100%;max-width:145px;aspect-ratio:1;display:grid;place-items:center;margin:auto;perspective:600px}
+.architecture-visual svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 12px #19091045)}
+.arch-stack,.arch-pulse{transform-box:fill-box;transform-origin:center}
+.arch-stack{animation:architecture-hover 5.5s ease-in-out infinite}
+.arch-pulse{animation:architecture-signal 4s ease-in-out infinite}
+@keyframes architecture-hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes architecture-signal{0%,100%{opacity:.65}50%{opacity:1}}
+@media(max-width:700px){.architecture-visual{max-width:105px}}
+@media(prefers-reduced-motion:reduce){.arch-stack,.arch-pulse{animation:none!important}}

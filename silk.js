@@ -20,12 +20,43 @@ function displace(x,y,weight=1){
  const f=1-dist/radius,v=(65*f*f+12*Math.sin(dist*.055-t*7)*f)*mouse.energy*weight;return[x+dx/(dist||1)*v,y+dy/(dist||1)*v];
 }
 function vertex(h,k,j){const a=h.phase+k/h.arms*TAU+.03*Math.sin(t*.7+h.phase),r=h.r*j/h.rings*(1+.032*Math.sin(t*1.1+k*.7+j*.4));return displace(h.x+Math.cos(a)*r+Math.sin(t*.4+h.phase)*7,h.y+Math.sin(a)*r+Math.cos(t*.4+h.phase)*6);}
-function spider(ctx,x,y,angle,phase,size,light){
+/* Hit-test the visible spider silhouette in the same local coordinates as drawing. */
+function segmentDistance(px,py,ax,ay,bx,by){
+ const dx=bx-ax,dy=by-ay,k=clamp(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1),0,1);
+ return Math.hypot(px-ax-dx*k,py-ay-dy*k);
+}
+function spiderHit(x,y,angle,phase,size){
+ if(!mouse.active||paused())return false;
+ const dx=mouse.tx-x,dy=mouse.ty-y;
+ if(Math.hypot(dx,dy)>31*size)return false;
+ const theta=angle+Math.PI/2,c=Math.cos(theta),s=Math.sin(theta);
+ const px=(dx*c+dy*s)/size,py=(-dx*s+dy*c)/size;
+ if((px/8)**2+((py-3)/11)**2<=1|| (px/5.5)**2+((py+8)/5)**2<=1)return true;
+ for(const side of [-1,1])for(let i=0;i<4;i++){
+ const w=Math.sin(t*8+i*1.5+phase+(side>0?Math.PI:0))*3.4;
+ const ax=side*4,ay=-7+i*4,bx=side*(13+i%2*3),by=-13+i*8+w,cx=side*(21+i%2*3),cy=-9+i*8-w;
+ if(segmentDistance(px,py,ax,ay,bx,by)<=2.3||segmentDistance(px,py,bx,by,cx,cy)<=2.3)return true;
+ }
+ return false;
+}
+function spider(ctx,x,y,angle,phase,size,light,hovered=false){
 ctx.save();ctx.translate(x,y);ctx.rotate(angle+Math.PI/2);ctx.scale(size,size);ctx.lineJoin="round";ctx.lineCap="round";
+if(hovered){
+ // A decorative, non-flashing red halo and short luminous beams, drawn only on direct hover.
+ const aura=ctx.createRadialGradient(0,0,4,0,0,38);aura.addColorStop(0,"rgba(255,56,78,.34)");aura.addColorStop(.55,"rgba(255,40,68,.13)");aura.addColorStop(1,"rgba(255,40,68,0)");ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,0,38,0,TAU);ctx.fill();
+ ctx.save();ctx.shadowColor="#ff233d";ctx.shadowBlur=12;
+ for(const side of [-1,1]){
+ const ex=side*2.4,ey=-10,tx=side*9,ty=-46;
+ const beam=ctx.createLinearGradient(ex,ey,tx,ty);beam.addColorStop(0,"#fff1e7");beam.addColorStop(.24,"#ff5262");beam.addColorStop(1,"rgba(255,35,61,0)");
+ ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(tx,ty);ctx.strokeStyle=beam;ctx.lineWidth=5;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(tx,ty);ctx.strokeStyle=beam;ctx.lineWidth=1.5;ctx.stroke();
+ }
+ ctx.restore();
+}
 ctx.fillStyle=light?"#782c3d26":"#05020788";ctx.beginPath();ctx.ellipse(2,5,21,13,0,0,TAU);ctx.fill();
-for(const side of [-1,1])for(let i=0;i<4;i++){const w=Math.sin(t*8+i*1.5+phase+(side>0?Math.PI:0))*3.4;ctx.beginPath();ctx.moveTo(side*4,-7+i*4);ctx.lineTo(side*(13+i%2*3),-13+i*8+w);ctx.lineTo(side*(21+i%2*3),-9+i*8-w);ctx.strokeStyle=light?"#6b3947":"#291521";ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle=light?"#af6878":"#e9a1ab";ctx.lineWidth=1.7;ctx.stroke();}
+for(const side of [-1,1])for(let i=0;i<4;i++){const w=Math.sin(t*8+i*1.5+phase+(side>0?Math.PI:0))*3.4;ctx.beginPath();ctx.moveTo(side*4,-7+i*4);ctx.lineTo(side*(13+i%2*3),-13+i*8+w);ctx.lineTo(side*(21+i%2*3),-9+i*8-w);ctx.strokeStyle=light?"#6b3947":"#291521";ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle=hovered?"#ff8a9b":light?"#af6878":"#e9a1ab";ctx.lineWidth=hovered?2.1:1.7;ctx.stroke();}
 const g=ctx.createRadialGradient(-3,-5,1,0,3,12);g.addColorStop(0,light?"#ffcbd0":"#ffd8d7");g.addColorStop(.44,"#a76c7c");g.addColorStop(1,"#43212e");ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,3,8,11,0,0,TAU);ctx.fill();ctx.strokeStyle="#f0a3a9";ctx.lineWidth=.8;ctx.stroke();ctx.beginPath();ctx.ellipse(0,-8,5.5,5,0,0,TAU);ctx.fill();ctx.stroke();
-ctx.shadowColor="#ff2038";ctx.shadowBlur=10;ctx.fillStyle="#ff3548";ctx.beginPath();ctx.arc(-2.4,-10,1.7,0,TAU);ctx.moveTo(4.1,-10);ctx.arc(2.4,-10,1.7,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#fff1df";ctx.beginPath();ctx.arc(-2.4,-10,.65,0,TAU);ctx.moveTo(3.05,-10);ctx.arc(2.4,-10,.65,0,TAU);ctx.fill();ctx.restore();
+ctx.shadowColor="#ff2038";ctx.shadowBlur=hovered?18:10;ctx.fillStyle=hovered?"#ff6779":"#ff3548";ctx.beginPath();ctx.arc(-2.4,-10,1.7,0,TAU);ctx.moveTo(4.1,-10);ctx.arc(2.4,-10,1.7,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#fff1df";ctx.beginPath();ctx.arc(-2.4,-10,.65,0,TAU);ctx.moveTo(3.05,-10);ctx.arc(2.4,-10,.65,0,TAU);ctx.fill();ctx.restore();
 }
 function background(){
  if(!bg||!W||!H)return;const light=root.dataset.theme==="pearl";bg.clearRect(0,0,W,H);bg.lineWidth=.9;
@@ -36,7 +67,7 @@ function background(){
  for(let i=0;i<hubs.length;i++){const h=hubs[i],g=grids[i];for(let q=0;q<2;q++){const pos=(t*.12+q*.5+i*.21)%1,k=Math.floor(pos*h.arms),f=pos*h.arms-k,j=Math.max(1,h.rings-1),a=g[k][j],b=g[(k+1)%h.arms][j];bg.fillStyle=light?"#b75a70":"#ffb6bd";bg.beginPath();bg.arc(lerp(a[0],b[0],f),lerp(a[1],b[1],f),2,0,TAU);bg.fill()}}
  // More crawlers, with their own short silk trails rather than additional giant webs.
  const count=W<700?5:10;
- for(let i=0;i<count;i++){const col=i%5,row=Math.floor(i/5),cx=W*((col+.5)/5),cy=H*(W<700?(.12+i*.18):(.26+row*.48)),rx=Math.min(W*.065,94),ry=Math.min(H*.15,103),a=t*(.20+i*.012)+i*2.31,pt=displace(cx+Math.sin(a)*rx,cy+Math.cos(a)*ry,.38),dx=Math.cos(a)*rx,dy=-Math.sin(a)*ry;const anchor=displace(cx,Math.max(0,cy-ry-30),.3);bg.beginPath();bg.moveTo(...anchor);bg.lineTo(...pt);bg.strokeStyle=light?"#b56b7936":"#ffb6bf40";bg.lineWidth=.8;bg.stroke();spider(bg,pt[0],pt[1],Math.atan2(dy,dx),i*.8,W<700?.7:.94,light)}
+ for(let i=0;i<count;i++){const col=i%5,row=Math.floor(i/5),cx=W*((col+.5)/5),cy=H*(W<700?(.12+i*.18):(.26+row*.48)),rx=Math.min(W*.065,94),ry=Math.min(H*.15,103),a=t*(.20+i*.012)+i*2.31,pt=[cx+Math.sin(a)*rx,cy+Math.cos(a)*ry],dx=Math.cos(a)*rx,dy=-Math.sin(a)*ry;const anchor=displace(cx,Math.max(0,cy-ry-30),.3);bg.beginPath();bg.moveTo(...anchor);bg.lineTo(...pt);bg.strokeStyle=light?"#b56b7936":"#ffb6bf40";bg.lineWidth=.8;bg.stroke();const angle=Math.atan2(dy,dx),size=W<700?.7:.94,hovered=spiderHit(pt[0],pt[1],angle,i*.8,size);spider(bg,pt[0],pt[1],angle,i*.8,size,light,hovered)}
 }
 const N=96,pts=Array.from({length:N},(_,i)=>i/N*TAU);
 const edges=[];for(let i=0;i<N;i++){edges.push([i,(i+1)%N,0]);if(i%2===0)edges.push([i,(i+16)%N,1]);if(i%4===0)edges.push([i,(i+32)%N,2]);}

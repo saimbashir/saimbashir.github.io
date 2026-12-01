@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css?v=ember-1">
-    <link rel="stylesheet" href="ember.css?v=1">
+    <link rel="stylesheet" href="ember.css?v=2">
   </head>
   <body>
     <header class="site-header">
@@ -28,7 +28,7 @@
         <a href="#contact">Contact</a>
       </nav>
 
-      <button class="theme-toggle" type="button" aria-label="Switch color theme" title="Switch theme">
+      <button type="button" class="motion-toggle" aria-pressed="false" aria-label="Pause decorative animations">Pause motion</button><button class="theme-toggle" type="button" aria-label="Switch color theme" title="Switch theme">
         <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="4"></circle>
           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
@@ -42,7 +42,7 @@
     <main id="top">
       <section class="hero" aria-label="Saim Bashir introduction">
         <canvas id="ember-network" aria-hidden="true"></canvas>
-        <div class="avatar-wrap">
+        <div class="hero-mascots"><div class="motion-mascot mascot-left" aria-hidden="true"><span class="mascot-orbit"></span><img src="assets/characters/blip.webp" width="280" height="224" alt="" fetchpriority="high" decoding="async"><span class="mascot-label">AI SYSTEMS</span></div><div class="motion-mascot mascot-right" aria-hidden="true"><span class="mascot-orbit"></span><img src="assets/characters/tango.webp" width="280" height="224" alt="" fetchpriority="high" decoding="async"><span class="mascot-label">PRODUCT DESIGN</span></div></div><div class="avatar-wrap">
           <img src="assets/saim_picture.png" alt="Portrait of Saim Bashir">
         </div>
 
@@ -82,13 +82,13 @@
         </div>
 
         <div class="hero-stats" aria-label="Engineering focus"><div><strong>AI</strong><span>Applied intelligence</span></div><div><strong>API</strong><span>Full-stack systems</span></div><div><strong>UX</strong><span>Product engineering</span></div></div>
-        <a class="scroll-cue" href="#about" aria-label="Scroll to about section">
+        <a class="scroll-cue" href="#selected-work" aria-label="Scroll to selected work">
           <span></span>
           Scroll down
         </a>
       </section>
 
-      <section id="selected-work" class="section ember-work"><div class="section-heading split-heading"><div><p class="eyebrow">01 / SELECTED WORK</p><h2>Engineering in practice.</h2></div><p>Explore the source, technical documentation and implementation details of four public development projects.</p></div><div class="ember-grid"><article class="ember-project"><div class="project-visual" aria-hidden="true"><span class="visual-index">01 / PROJECT</span><div class="iso-stack"><i></i><i></i><i></i></div><span class="visual-tag">Adaptive learning</span></div><div class="project-body"><p class="eyebrow">Adaptive learning</p><h3>CampusPath AI</h3><p>Student knowledge models, assessment evidence and cited course retrieval.</p><p class="project-tech">Python · FastAPI · PostgreSQL</p><a class="repo-link" href="https://github.com/saimbashir/CampusPath-AI">Explore source &amp; documentation <span aria-hidden="true">↗</span></a></div></article><article class="ember-project"><div class="project-visual" aria-hidden="true"><span class="visual-index">02 / PROJECT</span><div class="iso-stack"><i></i><i></i><i></i></div><span class="visual-tag">Human-in-the-loop AI</span></div><div class="project-body"><p class="eyebrow">Human-in-the-loop AI</p><h3>LifePilot AI</h3><p>Email summaries, editable drafts and an explicit approval workflow.</p><p class="project-tech">React · TypeScript · Gmail API</p><a class="repo-link" href="https://github.com/saimbashir/LifePilot-AI">Explore source &amp; documentation <span aria-hidden="true">↗</span></a></div></article><article class="ember-project"><div class="project-visual" aria-hidden="true"><span class="visual-index">03 / PROJECT</span><div class="iso-stack"><i></i><i></i><i></i></div><span class="visual-tag">Full-stack systems</span></div><div class="project-body"><p class="eyebrow">Full-stack systems</p><h3>SocietyOS</h3><p>Role-aware community management and responsive operational dashboards.</p><p class="project-tech">React · Express · PostgreSQL</p><a class="repo-link" href="https://github.com/saimbashir/SocietyOS-Web">Explore source &amp; documentation <span aria-hidden="true">↗</span></a></div></article><article class="ember-project"><div class="project-visual" aria-hidden="true"><span class="visual-index">04 / PROJECT</span><div class="iso-stack"><i></i><i></i><i></i></div><span class="visual-tag">Database engineering</span></div><div class="project-body"><p class="eyebrow">Database engineering</p><h3>CampusConnect</h3><p>Event registration, venue scheduling and transparent SQL reporting.</p><p class="project-tech">Node.js · JavaScript · SQL</p><a class="repo-link" href="https://github.com/saimbashir/CampusConnect-DB">Explore source &amp; documentation <span aria-hidden="true">↗</span></a></div></article></div><p class="work-note">Development and coursework projects; see each repository for validation and deployment limitations.</p></section>
+      <section id="selected-work" class="section ember-work"><div class="section-heading split-heading"><div><p class="eyebrow">01 / SELECTED WORK</p><h2>Engineering in practice.</h2></div><p>Explore the source, technical documentation and implementation details of four public development projects.</p></div><div class="ember-grid"><article class="ember-project"><div class="project-visual" aria-hidden="true"><span class="visual-index">01 / PROJECT</span><div class="project-mascot"><div class="motion-mascot " aria-hidden="true"><span class="mascot-orbit"></span><img src="assets/characters/mo.webp" width="280" height="224" alt="" loading="lazy" decoding="async"><span class="mascot-label"></span></div></div><div class="iso-stack"><i></i><i></i><i></i></div><span class="visual-tag">Adaptive learning</span></div><div class="project-body"><p class="eyebrow">Adaptive learning</p><h3>CampusPath AI</h3><p>Student knowledge models, assessment evidence and cited course retrieval.</p><p class="project-tech">Python · FastAPI · PostgreSQL</p><a class="repo-link" href="https://github.com/saimbashir/CampusPath-AI">Explore source &amp; documentation <span aria-hidden="true">↗</span></a></div></article><article class="ember-project"><div class="project-visual" aria-hidden="true"><span class="visual-index">02 / PROJECT</span><div class="project-mascot"><div class="motion-mascot " aria-hidden="true"><span class="mascot-orbit"></span><img src="assets/characters/blip.webp" width="280" height="224" alt="" loading="lazy" decoding="async"><span class="mascot-label"></span></div></div><div class="iso-stack"><i></i><i></i><i></i></div><span class="visual-tag">Human-in-the-loop AI</span></div><div class="project-body"><p class="eyebrow">Human-in-the-loop AI</p><h3>LifePilot AI</h3><p>Email summaries, editable drafts and an explicit approval workflow.</p><p class="project-tech">React · TypeScript · Gmail API</p><a class="repo-link" href="https://github.com/saimbashir/LifePilot-AI">Explore source &amp; documentation <span aria-hidden="true">↗</span></a></div></article><article class="ember-project"><div class="project-visual" aria-hidden="true"><span class="visual-index">03 / PROJECT</span><div class="project-mascot"><div class="motion-mascot " aria-hidden="true"><span class="mascot-orbit"></span><img src="assets/characters/tango.webp" width="280" height="224" alt="" loading="lazy" decoding="async"><span class="mascot-label"></span></div></div><div class="iso-stack"><i></i><i></i><i></i></div><span class="visual-tag">Full-stack systems</span></div><div class="project-body"><p class="eyebrow">Full-stack systems</p><h3>SocietyOS</h3><p>Role-aware community management and responsive operational dashboards.</p><p class="project-tech">React · Express · PostgreSQL</p><a class="repo-link" href="https://github.com/saimbashir/SocietyOS-Web">Explore source &amp; documentation <span aria-hidden="true">↗</span></a></div></article><article class="ember-project"><div class="project-visual" aria-hidden="true"><span class="visual-index">04 / PROJECT</span><div class="project-mascot"><div class="motion-mascot " aria-hidden="true"><span class="mascot-orbit"></span><img src="assets/characters/sage.webp" width="280" height="224" alt="" loading="lazy" decoding="async"><span class="mascot-label"></span></div></div><div class="iso-stack"><i></i><i></i><i></i></div><span class="visual-tag">Database engineering</span></div><div class="project-body"><p class="eyebrow">Database engineering</p><h3>CampusConnect</h3><p>Event registration, venue scheduling and transparent SQL reporting.</p><p class="project-tech">Node.js · JavaScript · SQL</p><a class="repo-link" href="https://github.com/saimbashir/CampusConnect-DB">Explore source &amp; documentation <span aria-hidden="true">↗</span></a></div></article></div><p class="work-note">Development and coursework projects; see each repository for validation and deployment limitations.</p></section>
       <section id="about" class="section about-section">
         <div class="section-heading split-heading">
           <div>
@@ -271,7 +271,7 @@
         </div>
       </section>
 
-      <section id="skills" class="section skills-section">
+      <section id="skills" class="section skills-section"><div class="section-mascot">${mascot("sage","ENGINEERING TOOLKIT")}</div>
         <div class="section-heading center-heading">
           <p class="eyebrow">Capabilities</p>
           <h2>Software engineering with entrepreneurial judgment</h2>
@@ -358,7 +358,7 @@
         </div>
       </section>
 
-      <section id="foundation" class="section education-section">
+      <section id="foundation" class="section education-section"><div class="section-mascot">${mascot("pip","LEARNING &amp; GROWTH")}</div>
         <div class="section-heading center-heading">
           <p class="eyebrow">Foundation</p>
           <h2>Built around engineering, business, and fast learning</h2>
@@ -388,7 +388,7 @@
         </div>
       </section>
 
-      <section id="contact" class="section contact-section">
+      <section id="contact" class="section contact-section"><div class="section-mascot">${mascot("tango","COLLABORATION")}</div>
         <div class="section-heading center-heading">
           <p class="eyebrow">Contact</p>
           <h2>Let's talk about app businesses, MVPs, or software product roles</h2>
@@ -439,6 +439,6 @@
     </footer>
 
     <script src="script.js?v=ember-1"></script>
-    <script src="ember.js?v=1" defer></script>
+    <script src="ember.js?v=2" defer></script>
   </body>
 </html>

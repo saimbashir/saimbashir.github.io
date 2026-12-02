@@ -95,12 +95,13 @@ function bossVisual(ctx,light){
   const pulse=.65+.35*Math.sin(t*9);ctx.save();ctx.textAlign="center";ctx.font="800 23px system-ui,sans-serif";ctx.fillStyle="#fff1c7";ctx.shadowColor="#ff6b36";ctx.shadowBlur=20*pulse;ctx.fillText("SPIDERS WIN!",x,y-88);ctx.font="600 13px system-ui,sans-serif";ctx.fillText("Hunter respawning…",x,y-65);for(let i=0;i<28;i++){const a=i*2.39996+t*1.3,r=28+(i%7)*13+Math.sin(t*5+i)*4;ctx.globalAlpha=.55+.4*Math.sin(t*7+i);ctx.fillStyle=i%3===0?"#fff1c7":i%3===1?"#ffb43f":"#ff5934";ctx.beginPath();ctx.arc(x+Math.cos(a)*r,y-18+Math.sin(a)*r,1.8+i%3,0,TAU);ctx.fill()}ctx.restore();
  }
 }
+}
 function background(dt=0){
  if(!bg||!W||!H)return;const light=root.dataset.theme==="pearl";bg.clearRect(0,0,W,H);bg.lineWidth=.9;
  for(let i=0;i<hubs.length;i++){const h=hubs[i],grid=grids[i];for(let k=0;k<h.arms;k++)for(let j=0;j<=h.rings;j++)vertex(h,k,j,grid[k][j])}
  const curveMid=[0,0];function line(a,b,curve){bg.moveTo(a[0],a[1]);if(curve){const m=displace((a[0]+b[0])/2,(a[1]+b[1])/2,.65,curveMid);bg.quadraticCurveTo(m[0],m[1],b[0],b[1])}else bg.lineTo(b[0],b[1])}
- bg.beginPath();hubs.forEach((h,i)=>{const g=grids[i];for(let k=0;k<h.arms;k++)for(let j=1;j<=h.rings;j++)line(g[k][j],g[(k+1)%h.arms][j],true)});bg.strokeStyle=light?"rgba(158,72,94,.17)":"rgba(255,161,176,.19)";bg.stroke();
- bg.beginPath();hubs.forEach((h,i)=>{const g=grids[i];for(let k=0;k<h.arms;k++)for(let j=1;j<=h.rings;j++)line(g[k][j-1],g[k][j],true)});bg.strokeStyle=light?"rgba(148,62,87,.24)":"rgba(255,180,190,.27)";bg.lineWidth=1.12;bg.stroke();
+ bg.beginPath();hubs.forEach((h,i)=>{const g=grids[i];for(let k=0;k<h.arms;k++)for(let j=1;j<=h.rings;j++)line(g[k][j],g[(k+1)%h.arms][j],true)});bg.strokeStyle=light?"rgba(158,72,94,.28)":"rgba(255,161,176,.32)";bg.stroke();
+ bg.beginPath();hubs.forEach((h,i)=>{const g=grids[i];for(let k=0;k<h.arms;k++)for(let j=1;j<=h.rings;j++)line(g[k][j-1],g[k][j],true)});bg.strokeStyle=light?"rgba(148,62,87,.36)":"rgba(255,180,190,.4)";bg.lineWidth=1.12;bg.stroke();
  for(let i=0;i<hubs.length;i++){const h=hubs[i],g=grids[i];for(let q=0;q<2;q++){const pos=(t*.12+q*.5+i*.21)%1,k=Math.floor(pos*h.arms),f=pos*h.arms-k,j=Math.max(1,h.rings-1),a=g[k][j],b=g[(k+1)%h.arms][j];bg.fillStyle=light?"#b75a70":"#ffb6bd";bg.beginPath();bg.arc(lerp(a[0],b[0],f),lerp(a[1],b[1],f),2,0,TAU);bg.fill()}}
  // Continuous ambient calibration with opposite-edge re-entry.
  const count=W<700?5:8,active=service.session,snapshots=[];

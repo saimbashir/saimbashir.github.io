@@ -5,7 +5,7 @@ const root=document.documentElement,media=matchMedia("(prefers-reduced-motion: r
 const service=window.__roseService||(window.__roseService={spiders:[],session:null,device:null,completed:0});
 const history=[],serviced=new Set(),rand=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const turn=(from,to,dt,rate)=>from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*(1-Math.exp(-dt*rate));
-const boss={state:"waiting",timer:5+Math.random()*2,bosses:[],dead:[],celebration:0};let playerDown=false,respawnTimer=0,smallHits=0,smallAttackTimer=7;
+const boss={state:"waiting",timer:1.5,bosses:[],dead:[],celebration:0};let playerDown=false,respawnTimer=0,smallHits=0,smallAttackTimer=7;
 function spawnWave(limit){boss.state="attacking";boss.bosses=Array.from({length:Math.random()<.5?2:3},(_,i)=>({id:i,x:px+(i%2?1:-1)*(limit+1.1+Math.floor(i/2)*.7),y:clamp(py+rand(-1.7,1.7),-4.7,1.7),hp:8,maxHp:8,flash:0,shotTimer:0}));boss.celebration=0;}
 function choose(){const limit=5.2*w/Math.max(h,1);let x=px,y=py;for(let j=0;j<15;j++){x=clamp(px+rand(-3.2,3.2),-limit,limit);y=rand(-4.4,-2.8);if(Math.abs(x-px)>Math.min(1.2,limit*.35)&&history.every(v=>Math.abs(v-x)>limit*.10))break}tx=x;ty=y;history.push(x);if(history.length>3)history.shift();run=Math.random()<.2;mode="wander";ready=true;visit=null;wait=0}
 function pickVisit(){const count=w<700?5:8,activeIds=Array.from({length:count},(_,id)=>id);if(activeIds.every(id=>serviced.has(id)))serviced.clear();const candidates=service.spiders.filter(s=>!serviced.has(s.id));if(!candidates.length)return false;

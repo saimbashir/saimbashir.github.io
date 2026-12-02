@@ -11,11 +11,11 @@ const walkers=new Map();
 function servicePhase(age){return age<1.25?"scan":age<1.85?"dissolve":age<3.85?"gone":age<4.45?"reform":"done";}
 function scanVisual(ctx,x,y,age,size,device,light){
  const phase=servicePhase(age);ctx.save();
- const color=light?"#a7324c":"#ff98b0";
+ const color=light?"#a85622":"#ffad68";
  if(phase==="scan"&&device){
    const k=.65+.2*Math.sin(age*5);ctx.globalAlpha=k;
    const g=ctx.createLinearGradient(device.x,device.y,x,y);g.addColorStop(0,"#ffc8d4");g.addColorStop(1,color);
-   ctx.strokeStyle=g;ctx.lineWidth=1.5;ctx.setLineDash([5,9]);ctx.lineDashOffset=-age*20;
+   ctx.strokeStyle=g;ctx.lineWidth=1.5;ctx.setLineDash([]);ctx.lineWidth=2.5;
    ctx.beginPath();ctx.moveTo(device.x,device.y);ctx.quadraticCurveTo((device.x+x)/2+24,(device.y+y)/2-24,x,y);ctx.stroke();ctx.setLineDash([]);
  }
  const q=phase==="scan"?age/1.25:phase==="dissolve"?(age-1.25)/.6:phase==="reform"?(age-3.85)/.6:0;
@@ -86,27 +86,31 @@ function background(dt=0){
  bg.beginPath();hubs.forEach((h,i)=>{const g=grids[i];for(let k=0;k<h.arms;k++)for(let j=1;j<=h.rings;j++)line(g[k][j],g[(k+1)%h.arms][j],true)});bg.strokeStyle=light?"rgba(158,72,94,.17)":"rgba(255,161,176,.19)";bg.stroke();
  bg.beginPath();hubs.forEach((h,i)=>{const g=grids[i];for(let k=0;k<h.arms;k++)for(let j=1;j<=h.rings;j++)line(g[k][j-1],g[k][j],true)});bg.strokeStyle=light?"rgba(148,62,87,.24)":"rgba(255,180,190,.27)";bg.lineWidth=1.12;bg.stroke();
  for(let i=0;i<hubs.length;i++){const h=hubs[i],g=grids[i];for(let q=0;q<2;q++){const pos=(t*.12+q*.5+i*.21)%1,k=Math.floor(pos*h.arms),f=pos*h.arms-k,j=Math.max(1,h.rings-1),a=g[k][j],b=g[(k+1)%h.arms][j];bg.fillStyle=light?"#b75a70":"#ffb6bd";bg.beginPath();bg.arc(lerp(a[0],b[0],f),lerp(a[1],b[1],f),2,0,TAU);bg.fill()}}
- // Persistent distance-based walkers; only a requested inspection can start regeneration.
- const count=W<700?5:10;
- const ringPoint=(g,j,d)=>{const lengths=g.map((row,k)=>Math.hypot(g[(k+1)%g.length][j][0]-row[j][0],g[(k+1)%g.length][j][1]-row[j][1]));const total=Math.max(1e-6,lengths.reduce((a,b)=>a+b,0));let rem=((d%total)+total)%total;let k=0;while(k<lengths.length-1&&rem>lengths[k]){rem-=lengths[k];k++}const u=g[k][j],v=g[(k+1)%g.length][j],f=rem/Math.max(1e-6,lengths[k]);return [lerp(u[0],v[0],f),lerp(u[1],v[1],f),Math.atan2(v[1]-u[1],v[0]-u[0])]};
- const active=service.session;
+ // Continuous ambient calibration with opposite-edge re-entry.
+ const count=W<700?5:8,active=service.session,snapshots=[];
  if(active&&active.id>=count){active.phase="done";active.cancelled=true}
- const snapshots=[];
  for(let i=0;i<count;i++){
-  const hi=i%hubs.length,h=hubs[hi],g=grids[hi],j=Math.max(2,h.rings-1-(i%2));
-  let walker=walkers.get(i);if(!walker){walker={distance:i*145,angle:null};walkers.set(i,walker)}
+  const size=W<700?.85:1.13,margin=32*size,span=Math.max(W,1);
+  let walker=walkers.get(i);
+  if(!walker){const dir=i%2?-1:1;walker={u:(i+1)/(count+1),dir,lane:.30+(i%5)*.135,angle:dir>0?0:Math.PI,session:null};walkers.set(i,walker)}
   const busy=active&&active.id===i&&active.phase!=="done";
-  if(busy){active.age+=dt;active.phase=servicePhase(active.age);if(active.phase==="done"){service.completed++;}}
-  else walker.distance+=dt*(13+i%4*2)*(0.86+0.14*Math.sin(t*.65+i));
-  const [x,y,angle]=ringPoint(g,j,walker.distance);
-  if(walker.angle===null)walker.angle=angle;
+  if(busy){
+   if(walker.session!==active){walker.session=active;active.entrySide=walker.u<.5?1:-1;active.relocated=false}
+   active.age+=dt;active.phase=servicePhase(active.age);
+   if(active.age>=3.85&&!active.relocated){walker.dir=-active.entrySide;walker.u=active.entrySide>0?1+margin/span:-margin/span;walker.lane=.30+((i+service.completed+2)%5)*.135;walker.angle=walker.dir>0?0:Math.PI;active.relocated=true}
+   if(active.relocated)walker.u+=walker.dir*dt*120/span;
+   if(active.phase==="done"){service.completed++;walker.session=null}
+  }else{
+   walker.u+=walker.dir*dt*(23+i%4*4)/span;
+   if(walker.u>1+margin/span||walker.u< -margin/span){walker.dir=-walker.dir;walker.u=walker.dir>0?-margin/span:1+margin/span}
+  }
+  const x=walker.u*W,y=clamp((walker.lane+.018*Math.sin(t*.7+i))*H,margin,H-margin),angle=walker.dir>0?0:Math.PI;
   walker.angle+=Math.atan2(Math.sin(angle-walker.angle),Math.cos(angle-walker.angle))*(1-Math.exp(-dt*6));
-  const size=W<700?.85:1.13,visible=x>24&&x<W-24&&y>24&&y<H-24;
+  const visible=x>24&&x<W-24&&y>24&&y<H-24;
   if(!busy&&visible)snapshots.push({id:i,x,y,size});
-  if(!visible)continue;
   let opacity=1;
-  if(busy){const a=active.age;opacity=active.phase==="gone"?0:active.phase==="dissolve"?clamp(1-(a-1.25)/.6,0,1):active.phase==="reform"?clamp((a-3.85)/.6,0,1):1;}
-  if(opacity>0){bg.save();bg.globalAlpha=opacity;spider(bg,x,y,walker.angle,i*.8,size,light,spiderHit(x,y,walker.angle,i*.8,size));bg.restore()}
+  if(busy){const a=active.age;opacity=active.phase==="gone"?0:active.phase==="dissolve"?clamp(1-(a-1.25)/.6,0,1):active.phase==="reform"?clamp((a-3.85)/.6,0,1):1}
+  if(opacity>0&&x>-margin&&x<W+margin){bg.save();bg.globalAlpha=opacity;spider(bg,x,y,walker.angle,i*.8,size,light,false);bg.restore()}
   if(busy&&active.phase!=="done")scanVisual(bg,x,y,active.age,size,service.device,light);
  }
  service.spiders=snapshots;

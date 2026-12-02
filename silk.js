@@ -117,19 +117,20 @@ function background(dt=0){
  for(let i=0;i<count;i++){
   const size=W<700?.85:1.13,margin=32*size,span=Math.max(W,1);
   let walker=walkers.get(i);
-  if(!walker){const dir=i%2?-1:1;walker={u:(i+1)/(count+1),dir,lane:.30+(i%5)*.135,angle:dir>0?0:Math.PI,session:null};walkers.set(i,walker)}
+  if(!walker){const dir=i%2?-1:1;walker={u:(i+1)/(count+1),dir,lane:.30+(i%5)*.135,angle:dir>0?0:Math.PI,session:null,respawnAt:0};walkers.set(i,walker)}
+  if(walker.respawnAt&&t>=walker.respawnAt){walker.respawnAt=0;walker.session=null;walker.u=walker.dir>0?-margin/span:1+margin/span;walker.lane=.30+((i+service.completed+2)%5)*.135}
   const busy=active&&active.id===i&&active.phase!=="done";
   if(busy){
    if(walker.session!==active){walker.session=active;active.entrySide=walker.u<.5?1:-1;active.relocated=false}
-   active.age+=dt;active.phase=servicePhase(active.age);
+   active.age+=dt;active.phase=servicePhase(active.age);if(active.age>=.16&&walker.killedSession!==active){walker.killedSession=active;walker.respawnAt=t+3.2}
    if(active.age>=1.2&&!active.relocated){walker.dir=-active.entrySide;walker.u=active.entrySide>0?1+margin/span:-margin/span;walker.lane=.30+((i+service.completed+2)%5)*.135;walker.angle=walker.dir>0?0:Math.PI;active.relocated=true}
    if(active.relocated)walker.u+=walker.dir*dt*120/span;
    if(active.phase==="done"){service.completed++;walker.session=null}
-  }else if(service.smallAttacker===i&&service.hunterScreen&&!walker.attackHit){
+  }else if(!(walker.respawnAt&&t<walker.respawnAt)&&service.smallAttacker===i&&service.hunterScreen&&!walker.attackHit){
    const hx=service.hunterScreen.x,hy=service.hunterScreen.y,targetU=clamp(hx/span,0,1),targetLane=clamp(hy/H,.08,.92),dx=(targetU-walker.u)*span,dy=(targetLane-walker.lane)*H,d=Math.hypot(dx,dy),advance=Math.min(d,105*dt);
    if(d>1){walker.u+=dx/d*advance/span;walker.lane+=dy/d*advance/H;walker.dir=dx>=0?1:-1;walker.attackAngle=Math.atan2(dy,dx);walker.angle=turnAngle(walker.angle,walker.attackAngle,dt)}
   if(d<25){walker.attackHit=true;service.smallContact=true;service.smallPredator=i;service.smallAttacker=null}
-  }else{
+  }else if(!(walker.respawnAt&&t<walker.respawnAt)){
   if(service.smallAttacker!==i){walker.attackHit=false;walker.attackAngle=undefined}
   walker.u+=walker.dir*dt*(23+i%4*4)/span;
    if(walker.u>1+margin/span||walker.u< -margin/span){walker.dir=-walker.dir;walker.u=walker.dir>0?-margin/span:1+margin/span}
@@ -137,10 +138,11 @@ function background(dt=0){
   const x=walker.u*W,y=clamp((walker.lane+.018*Math.sin(t*.7+i))*H,margin,H-margin),angle=walker.attackAngle??(walker.dir>0?0:Math.PI);
   walker.angle+=Math.atan2(Math.sin(angle-walker.angle),Math.cos(angle-walker.angle))*(1-Math.exp(-dt*6));
   const visible=x>24&&x<W-24&&y>24&&y<H-24;
-  if(!busy&&visible)snapshots.push({id:i,x,y,size});
+  const dormant=walker.respawnAt&&t<walker.respawnAt;
+  if(!busy&&!dormant&&visible)snapshots.push({id:i,x,y,size});
   let opacity=1;
   if(busy){const a=active.age;opacity=active.phase==="gone"?0:active.phase==="dissolve"?clamp(1-(a-.62)/.58,0,1):1}
-  if(opacity>0&&x>-margin&&x<W+margin){bg.save();bg.globalAlpha=opacity;spider(bg,x,y,walker.angle,i*.8,size,light,false);bg.restore()}
+  if(opacity>0&&!dormant&&x>-margin&&x<W+margin){bg.save();bg.globalAlpha=opacity;spider(bg,x,y,walker.angle,i*.8,size,light,false);bg.restore()}
   if(busy&&active.phase!=="done")scanVisual(bg,x,y,active.age,size,service.device,light);
  }
  bossVisual(bg,light);

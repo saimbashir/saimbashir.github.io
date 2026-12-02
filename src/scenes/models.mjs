@@ -53,13 +53,20 @@ export function createModels(T, scene, low, patrolOnly = false) {
   }
 
   // Oversized, clearly visible sci-fi blaster held out in front of the hunter.
-  const scanner = new T.Group(); scanner.position.set(.02, -.35, .22); arms.find(a => a.side === -1).elbow.add(scanner);
+  const scanner = new T.Group(); scanner.position.set(.02, -.12, .22); arms.find(a => a.side === -1).elbow.add(scanner);
   box(scanner, dark, .3, -.06, 0, .72, .26, .28);
   box(scanner, edge, .34, .055, .015, .68, .075, .3);
   box(scanner, gold, .68, -.035, 0, .42, .17, .2);
   box(scanner, edge, .88, -.035, 0, .12, .21, .23);
-  box(scanner, dark, .2, -.29, .02, .19, .38, .22);
-  box(scanner, gold, .18, -.13, .15, .11, .12, .055);
+  // Rear grip sits under the receiver where the hunter's hand meets the frame.
+  box(scanner, dark, .13, -.25, .015, .17, .31, .19);
+  box(scanner, edge, .13, -.25, .116, .11, .2, .025);
+  // Distinct lower magazine; the muzzle and firing direction remain along +X.
+  box(scanner, dark, .52, -.265, -.015, .2, .31, .18);
+  box(scanner, gold, .52, -.29, .082, .11, .19, .025);
+  // Compact trigger guard below the receiver.
+  box(scanner, gold, .31, -.19, .13, .035, .17, .025);
+  box(scanner, gold, .39, -.27, .13, .19, .035, .025);
   const sensorRing = mesh(scanner, new T.TorusGeometry(.1, .018, 6, low ? 12 : 20), edge, .89, -.035, .12, 1, 1, 1);
   const scannerGlow = ball(scanner, gold, .9, -.035, .14, .065, .065, .035);
   const scannerLens = ball(scanner, glass, .92, -.035, .17, .033, .033, .02);

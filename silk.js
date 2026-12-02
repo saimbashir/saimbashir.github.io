@@ -9,15 +9,15 @@ let W=0,H=0,GW=0,GH=0,hubs=[],grids=[],raf=0,last=0,t=0,heroVisible=true;
 const service=window.__roseService||(window.__roseService={spiders:[],session:null,device:null,completed:0});
 const walkers=new Map();
 function turnAngle(from,to,dt){return from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*(1-Math.exp(-dt*7))}
-function servicePhase(age){return age<.22?"aim":age<.62?"fire":age<1.2?"dissolve":age<1.7?"gone":"done";}
+function servicePhase(age){return age<.035?"aim":age<.16?"fire":age<.34?"dissolve":age<.43?"gone":"done";}
 function scanVisual(ctx,x,y,age,size,device,light){
- const phase=servicePhase(age),warm="#ff7b37",fired=age>=.22&&age<.62;ctx.save();ctx.lineCap="round";
+ const phase=servicePhase(age),warm="#ff7b37",fired=age>=.035&&age<.16;ctx.save();ctx.lineCap="round";
  // A straight, fast energy round travels directly from the muzzle to the spider.
- if(fired&&device){const p=clamp((age-.22)/.4,0,1),bx=device.x+(x-device.x)*p,by=device.y+(y-device.y)*p,dx=x-device.x,dy=y-device.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
+ if(fired&&device){const p=clamp((age-.035)/.125,0,1),bx=device.x+(x-device.x)*p,by=device.y+(y-device.y)*p,dx=x-device.x,dy=y-device.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
   ctx.shadowColor=warm;ctx.shadowBlur=16;ctx.strokeStyle="#ff6b35";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(device.x,device.y);ctx.lineTo(bx-ux*15,by-uy*15);ctx.stroke();ctx.strokeStyle="#fff2c9";ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(device.x,device.y);ctx.lineTo(bx,by);ctx.stroke();ctx.fillStyle="#fff8dc";ctx.beginPath();ctx.arc(bx,by,4.5,0,TAU);ctx.fill();
  }
  // Bright fireball, hot core and outward sparks make each hit easy to see.
- if(phase==="dissolve"){const k=clamp((age-.62)/.58,0,1),radius=(10+k*34)*size;ctx.save();ctx.globalAlpha=1-k;ctx.shadowColor="#ff4b1c";ctx.shadowBlur=24;const g=ctx.createRadialGradient(x,y,1,x,y,radius);g.addColorStop(0,"#fffbe0");g.addColorStop(.25,"#ffd45e");g.addColorStop(.62,"#ff6825");g.addColorStop(1,"#ef291b00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,radius,0,TAU);ctx.fill();
+ if(phase==="dissolve"){const k=clamp((age-.16)/.18,0,1),radius=(10+k*34)*size;ctx.save();ctx.globalAlpha=1-k;ctx.shadowColor="#ff4b1c";ctx.shadowBlur=24;const g=ctx.createRadialGradient(x,y,1,x,y,radius);g.addColorStop(0,"#fffbe0");g.addColorStop(.25,"#ffd45e");g.addColorStop(.62,"#ff6825");g.addColorStop(1,"#ef291b00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,radius,0,TAU);ctx.fill();
   for(let j=0;j<18;j++){const a=j*2.39996,travel=(8+k*(25+(j%5)*5))*size,px=x+Math.cos(a)*travel,py=y+Math.sin(a)*travel;ctx.globalAlpha=(1-k)*.9;ctx.strokeStyle=j%4===0?"#fff4c8":"#ff6a26";ctx.lineWidth=j%3===0?2.5:1.5;ctx.beginPath();ctx.moveTo(px-Math.cos(a)*7,py-Math.sin(a)*7);ctx.lineTo(px+Math.cos(a)*3,py+Math.sin(a)*3);ctx.stroke()}ctx.restore()}
  if(phase==="gone"){ctx.globalAlpha=.13;ctx.strokeStyle=warm;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,10*size,0,TAU);ctx.stroke()}
  ctx.restore();

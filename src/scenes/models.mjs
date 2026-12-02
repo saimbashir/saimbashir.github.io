@@ -1,5 +1,5 @@
 /* Original procedural robotic inspection models. */
-export function createModels(T, scene, low){
+export function createModels(T, scene, low, patrolOnly=false){
 const boxG=new T.BoxGeometry(1,1,1),sphereG=new T.SphereGeometry(1,low?10:16,low?8:12),cylG=new T.CylinderGeometry(1,1,1,low?8:12);
 const mat=(color,metalness=.75,roughness=.35,emissive=0)=>new T.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:emissive?1.6:0});
 const armor=mat(0x273441,.85,.34),trim=mat(0x627b8f,.8,.3),dark=mat(0x111820,.45,.6),blue=mat(0x6ad9ff,.1,.35,0x37b9ff),red=mat(0xff5967,.1,.4,0xe7273f);
@@ -14,11 +14,11 @@ const torso=new T.Group();sentinel.add(torso);torso.position.y=1.9;
 box(torso,armor,0,.2,0,.76,.82,.42);box(torso,trim,0,.31,.245,.55,.21,.12);box(torso,blue,0,.3,.32,.31,.045,.03);box(torso,dark,0,-.31,0,.5,.29,.37);
 const head=new T.Group();head.position.y=.86;torso.add(head);ball(head,armor,0,0,0,.31,.34,.28);box(head,blue,0,.035,.27,.39,.10,.035);box(head,trim,0,.19,.12,.36,.12,.26);
 const arms=[];for(const side of [-1,1]){const shoulder=new T.Group();shoulder.position.set(side*.54,.36,0);torso.add(shoulder);ball(shoulder,trim,0,0,0,.24,.22,.23);box(shoulder,armor,0,-.32,0,.26,.47,.28);const elbow=new T.Group();elbow.position.y=-.59;shoulder.add(elbow);ball(elbow,dark,0,0,0,.14,.14,.14);box(elbow,trim,0,-.20,0,.23,.36,.22);box(elbow,dark,0,-.43,0,.22,.18,.22);arms.push({shoulder,elbow,side})}
-for(const side of [-1,1]){box(sentinel,armor,side*.22,1.27,0,.31,.73,.33);ball(sentinel,trim,side*.22,.88,.02,.18,.17,.18);box(sentinel,armor,side*.22,.49,0,.30,.65,.30);box(sentinel,trim,side*.22,.12,.12,.37,.22,.54)}
-const spiders=[];for(let i=0;i<(low?3:5);i++){const g=new T.Group();scene.add(g);ball(g,armor,0,.25,0,.25,.18,.34);ball(g,trim,0,.23,.26,.19,.14,.19);for(const s of [-1,1])ball(g,red,s*.08,.25,.41,.035,.035,.035);const legs=[];for(const s of [-1,1])for(let k=0;k<4;k++)legs.push({s,k,a:limb(g,trim,.045),b:limb(g,armor,.038)});spiders.push({g,legs,i})}
+const gait=[];for(const side of [-1,1]){const hip=new T.Group();hip.position.set(side*.22,1.63,0);sentinel.add(hip);box(hip,armor,0,-.36,0,.31,.73,.33);const knee=new T.Group();knee.position.y=-.75;hip.add(knee);ball(knee,trim,0,0,.02,.18,.18,.18);box(knee,armor,0,-.39,0,.30,.65,.30);box(knee,trim,0,-.76,.12,.37,.22,.54);gait.push({hip,knee,side})}
+const spiders=[];for(let i=0;i<(patrolOnly?0:low?3:5);i++){const g=new T.Group();scene.add(g);ball(g,armor,0,.25,0,.25,.18,.34);ball(g,trim,0,.23,.26,.19,.14,.19);for(const s of [-1,1])ball(g,red,s*.08,.25,.41,.035,.035,.035);const legs=[];for(const s of [-1,1])for(let k=0;k<4;k++)legs.push({s,k,a:limb(g,trim,.045),b:limb(g,armor,.038)});spiders.push({g,legs,i})}
 const v=(x,y,z)=>new T.Vector3(x,y,z);
 function animate(time){torso.position.y=1.9+.018*Math.sin(time*1.8);head.rotation.y=.35*Math.sin(time*.6);arms.forEach(({shoulder,elbow,side})=>{shoulder.rotation.z=side*(.13+.04*Math.sin(time*.8+side));elbow.rotation.x=-.16+.12*Math.sin(time*1.1+side)});
 for(const {g,legs,i} of spiders){const a=time*(.24+i*.018)+i*Math.PI*2/spiders.length,rx=2.5+i*.13,rz=1.35+i*.09;g.position.set(Math.cos(a)*rx,.03,Math.sin(a)*rz+.45);g.rotation.y=Math.atan2(-Math.sin(a)*rx,Math.cos(a)*rz);for(const {s,k,a:upper,b:lower} of legs){const z=-.26+k*.18,step=Math.sin(time*7+k*1.35+(s>0?Math.PI:0)+i),start=v(s*.14,.24,z),joint=v(s*.40,.34+step*.055,z+.06),foot=v(s*.64,.05+Math.max(0,step)*.09,z+.1*step);segment(upper,start,joint,.045);segment(lower,joint,foot,.038)}}
 }
-return {animate};
+return {animate,sentinel,gait,arms,torso};
 }

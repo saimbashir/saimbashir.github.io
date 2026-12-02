@@ -79,6 +79,14 @@ function bossVisual(ctx,light){
  const b=service.boss;if(!b||b.state==="waiting")return;
  const group=(service.bosses?.length?service.bosses:[b]).slice().sort((a,c)=>a.id===b.focusId?-1:c.id===b.focusId?1:0);
  const x=W/2+b.x*H/12,y=H*(.5-(b.y+.72)/12),device=service.device;
+ if(b.state==="victory"){
+  const hx=service.hunterScreen?.x??x,hy=service.hunterScreen?.y??y;
+  if(b.defeatBy==="small"){spider(ctx,hx+Math.sin(t*4)*5,hy+Math.cos(t*5)*3,t*.7,service.smallPredator||0,1.75,light,false,false)}
+  else group.forEach((target,i)=>{const a=t*2.5+i*TAU/group.length,sx=hx+Math.cos(a)*30,sy=hy+Math.sin(a)*17;spider(ctx,sx,sy,Math.atan2(hy-sy,hx-sx),t*.8+i,3.05,light,false,true)});
+  const pulse=.78+.22*Math.sin(t*12),radius=30+8*Math.sin(t*7);ctx.save();ctx.globalAlpha=.88;ctx.shadowColor="#ff481c";ctx.shadowBlur=26*pulse;const fire=ctx.createRadialGradient(hx,hy-5,2,hx,hy-4,radius);fire.addColorStop(0,"rgba(255,255,222,.98)");fire.addColorStop(.2,"rgba(255,210,74,.95)");fire.addColorStop(.56,"rgba(255,84,31,.72)");fire.addColorStop(1,"rgba(246,44,30,0)");ctx.fillStyle=fire;ctx.beginPath();ctx.ellipse(hx,hy-4,radius*.72,radius,0,0,TAU);ctx.fill();
+  for(let i=0;i<12;i++){const a=i*2.39996+t*1.8,r=18+(i%4)*9+Math.sin(t*8+i)*5,sx=hx+Math.cos(a)*r,sy=hy+Math.sin(a)*r;ctx.globalAlpha=.45+.4*Math.sin(t*9+i);ctx.strokeStyle=i%3===0?"#fff2bd":"#ff7132";ctx.lineWidth=i%3===0?2.3:1.4;ctx.beginPath();ctx.moveTo(sx,sy+4);ctx.lineTo(sx+Math.cos(a)*5,sy-Math.abs(Math.sin(t*5+i))*8);ctx.stroke()}ctx.restore();
+  ctx.save();ctx.textAlign="center";ctx.font="800 22px system-ui,sans-serif";ctx.fillStyle="#fff2c9";ctx.shadowColor="#ff6b36";ctx.shadowBlur=18*pulse;ctx.fillText("HUNTER DOWN",hx,hy-88);ctx.font="600 13px system-ui,sans-serif";ctx.fillText("Respawning…",hx,hy-67);ctx.restore();return;
+ }
  if(b.state==="defeated"){
   const k=clamp(1-b.celebration/1.7,0,1),r=18+k*68;ctx.save();ctx.globalAlpha=1-k;ctx.shadowColor="#ff4c1f";ctx.shadowBlur=28;
   const fire=ctx.createRadialGradient(x,y,1,x,y,r);fire.addColorStop(0,"#fffbe0");fire.addColorStop(.24,"#ffd45e");fire.addColorStop(.62,"#ff6825");fire.addColorStop(1,"#ef291b00");ctx.fillStyle=fire;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
@@ -120,7 +128,7 @@ function background(dt=0){
   }else if(service.smallAttacker===i&&service.hunterScreen&&!walker.attackHit){
    const hx=service.hunterScreen.x,hy=service.hunterScreen.y,targetU=clamp(hx/span,0,1),targetLane=clamp(hy/H,.08,.92),dx=(targetU-walker.u)*span,dy=(targetLane-walker.lane)*H,d=Math.hypot(dx,dy),advance=Math.min(d,105*dt);
    if(d>1){walker.u+=dx/d*advance/span;walker.lane+=dy/d*advance/H;walker.dir=dx>=0?1:-1;walker.attackAngle=Math.atan2(dy,dx);walker.angle=turnAngle(walker.angle,walker.attackAngle,dt)}
-   if(d<25){walker.attackHit=true;service.smallContact=true;service.smallAttacker=null}
+  if(d<25){walker.attackHit=true;service.smallContact=true;service.smallPredator=i;service.smallAttacker=null}
   }else{
   if(service.smallAttacker!==i){walker.attackHit=false;walker.attackAngle=undefined}
   walker.u+=walker.dir*dt*(23+i%4*4)/span;

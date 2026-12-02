@@ -5,42 +5,36 @@ const root=document.documentElement,media=matchMedia("(prefers-reduced-motion: r
 const back=document.querySelector("#silk-web"),hero=document.querySelector("#hero-graph"),stage=document.querySelector("#hero-stage");
 const bg=back&&back.getContext("2d"),gc=hero&&hero.getContext("2d");
 if(!bg&&!gc)return;
-let W=0,H=0,GW=0,GH=0,hubs=[],raf=0,last=0,t=0,heroVisible=true;
+let W=0,H=0,GW=0,GH=0,hubs=[],grids=[],raf=0,last=0,t=0,heroVisible=true;
 const service=window.__roseService||(window.__roseService={spiders:[],session:null,device:null,completed:0});
 const walkers=new Map();
-function servicePhase(age){return age<1.25?"scan":age<1.85?"dissolve":age<3.85?"gone":age<4.45?"reform":"done";}
+function servicePhase(age){return age<.22?"aim":age<.62?"fire":age<1.2?"dissolve":age<1.7?"gone":"done";}
 function scanVisual(ctx,x,y,age,size,device,light){
- const phase=servicePhase(age);ctx.save();
- const color=light?"#a85622":"#ffad68";
- if(phase==="scan"&&device){
-   const k=.65+.2*Math.sin(age*5);ctx.globalAlpha=k;
-   const g=ctx.createLinearGradient(device.x,device.y,x,y);g.addColorStop(0,"#ffc8d4");g.addColorStop(1,color);
-   ctx.strokeStyle=g;ctx.lineWidth=1.5;ctx.setLineDash([]);ctx.lineWidth=2.5;
-   ctx.beginPath();ctx.moveTo(device.x,device.y);ctx.quadraticCurveTo((device.x+x)/2+24,(device.y+y)/2-24,x,y);ctx.stroke();ctx.setLineDash([]);
+ const phase=servicePhase(age),warm="#ff7b37",fired=age>=.22&&age<.62;ctx.save();ctx.lineCap="round";
+ // A straight, fast energy round travels directly from the muzzle to the spider.
+ if(fired&&device){const p=clamp((age-.22)/.4,0,1),bx=device.x+(x-device.x)*p,by=device.y+(y-device.y)*p,dx=x-device.x,dy=y-device.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
+  ctx.shadowColor=warm;ctx.shadowBlur=16;ctx.strokeStyle="#ff6b35";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(device.x,device.y);ctx.lineTo(bx-ux*15,by-uy*15);ctx.stroke();ctx.strokeStyle="#fff2c9";ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(device.x,device.y);ctx.lineTo(bx,by);ctx.stroke();ctx.fillStyle="#fff8dc";ctx.beginPath();ctx.arc(bx,by,4.5,0,TAU);ctx.fill();
  }
- const q=phase==="scan"?age/1.25:phase==="dissolve"?(age-1.25)/.6:phase==="reform"?(age-3.85)/.6:0;
- if(phase==="scan"||phase==="dissolve"||phase==="reform"){
-  const r=(phase==="reform"?1-q:q)*34*size+12*size;
-  ctx.globalAlpha=.6*(phase==="scan"?1:1-q*.65);ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();
-  if(phase!=="scan"){for(let j=0;j<16;j++){const a=j*TAU/16+age*.35;const k=phase==="reform"?1-q:q;const rr=(8+24*k+(j%4)*3)*size;ctx.fillStyle=j%3===0?"#fff2da":color;ctx.globalAlpha=Math.sin(Math.PI*clamp(q,0,1))*.9;ctx.beginPath();ctx.arc(x+Math.cos(a)*rr,y+Math.sin(a)*rr,1.2+(j%3)*.45,0,TAU);ctx.fill()}}
- }
- if(phase==="gone"){ctx.globalAlpha=.22;ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,13*size+Math.sin(age*2)*2,0,TAU);ctx.stroke()}
+ // Bright fireball, hot core and outward sparks make each hit easy to see.
+ if(phase==="dissolve"){const k=clamp((age-.62)/.58,0,1),radius=(10+k*34)*size;ctx.save();ctx.globalAlpha=1-k;ctx.shadowColor="#ff4b1c";ctx.shadowBlur=24;const g=ctx.createRadialGradient(x,y,1,x,y,radius);g.addColorStop(0,"#fffbe0");g.addColorStop(.25,"#ffd45e");g.addColorStop(.62,"#ff6825");g.addColorStop(1,"#ef291b00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,radius,0,TAU);ctx.fill();
+  for(let j=0;j<18;j++){const a=j*2.39996,travel=(8+k*(25+(j%5)*5))*size,px=x+Math.cos(a)*travel,py=y+Math.sin(a)*travel;ctx.globalAlpha=(1-k)*.9;ctx.strokeStyle=j%4===0?"#fff4c8":"#ff6a26";ctx.lineWidth=j%3===0?2.5:1.5;ctx.beginPath();ctx.moveTo(px-Math.cos(a)*7,py-Math.sin(a)*7);ctx.lineTo(px+Math.cos(a)*3,py+Math.sin(a)*3);ctx.stroke()}ctx.restore()}
+ if(phase==="gone"){ctx.globalAlpha=.13;ctx.strokeStyle=warm;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,10*size,0,TAU);ctx.stroke()}
  ctx.restore();
 }
 const mouse={x:0,y:0,tx:0,ty:0,energy:0,active:false},graph={x:0,y:0,tx:0,ty:0,active:false};
 const paused=()=>media.matches||root.dataset.motion==="paused";
 function resize(){
-const d=Math.min(devicePixelRatio||1,1.35);
-if(bg){W=innerWidth;H=innerHeight;back.width=Math.round(W*d);back.height=Math.round(H*d);bg.setTransform(d,0,0,d,0,0);const mobile=W<700;hubs=(mobile?[[.10,.24],[.93,.78]]:[[.08,.18],[.91,.23],[.47,.94]]).map(([x,y],i)=>({x:W*x,y:H*y,r:Math.min(W*(mobile?.63:.37),H*.62),arms:mobile?9:12,rings:mobile?4:5,phase:i*.52}));}
+const viewportWidth=innerWidth,d=Math.min(devicePixelRatio||1,viewportWidth<700?1:1.15);
+if(bg){W=innerWidth;H=innerHeight;back.width=Math.round(W*d);back.height=Math.round(H*d);bg.setTransform(d,0,0,d,0,0);const mobile=W<700;hubs=(mobile?[[.10,.24],[.93,.78]]:[[.08,.18],[.91,.23],[.47,.94]]).map(([x,y],i)=>({x:W*x,y:H*y,r:Math.min(W*(mobile?.63:.37),H*.62),arms:mobile?9:12,rings:mobile?4:5,phase:i*.52}));grids=hubs.map(h=>Array.from({length:h.arms},()=>Array.from({length:h.rings+1},()=>[0,0])));}
 if(gc){const r=hero.getBoundingClientRect();GW=r.width;GH=r.height;hero.width=Math.round(GW*d);hero.height=Math.round(GH*d);gc.setTransform(d,0,0,d,0,0)}
 paint(0);wake();
 }
-function displace(x,y,weight=1){
+function displace(x,y,weight=1,out=[0,0]){
  const dx=x-mouse.x,dy=y-mouse.y,dist=Math.hypot(dx,dy),radius=W<700?160:275;
- if(dist>=radius||mouse.energy<.002)return [x,y];
- const f=1-dist/radius,v=(65*f*f+12*Math.sin(dist*.055-t*7)*f)*mouse.energy*weight;return[x+dx/(dist||1)*v,y+dy/(dist||1)*v];
+ if(dist>=radius||mouse.energy<.002){out[0]=x;out[1]=y;return out}
+ const f=1-dist/radius,v=(65*f*f+12*Math.sin(dist*.055-t*7)*f)*mouse.energy*weight;out[0]=x+dx/(dist||1)*v;out[1]=y+dy/(dist||1)*v;return out;
 }
-function vertex(h,k,j){const a=h.phase+k/h.arms*TAU+.03*Math.sin(t*.7+h.phase),r=h.r*j/h.rings*(1+.032*Math.sin(t*1.1+k*.7+j*.4));return displace(h.x+Math.cos(a)*r+Math.sin(t*.4+h.phase)*7,h.y+Math.sin(a)*r+Math.cos(t*.4+h.phase)*6);}
+function vertex(h,k,j,out){const a=h.phase+k/h.arms*TAU+.03*Math.sin(t*.7+h.phase),r=h.r*j/h.rings*(1+.032*Math.sin(t*1.1+k*.7+j*.4));return displace(h.x+Math.cos(a)*r+Math.sin(t*.4+h.phase)*7,h.y+Math.sin(a)*r+Math.cos(t*.4+h.phase)*6,1,out);}
 /* Hit-test the visible spider silhouette in the same local coordinates as drawing. */
 function segmentDistance(px,py,ax,ay,bx,by){
  const dx=bx-ax,dy=by-ay,k=clamp(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1),0,1);
@@ -81,8 +75,8 @@ const eyePulse=.88+.12*Math.sin(t*1.8+phase);for(const side of [-1,1]){const eye
 }
 function background(dt=0){
  if(!bg||!W||!H)return;const light=root.dataset.theme==="pearl";bg.clearRect(0,0,W,H);bg.lineWidth=.9;
- const grids=hubs.map(h=>Array.from({length:h.arms},(_,k)=>Array.from({length:h.rings+1},(_,j)=>vertex(h,k,j))));
- function line(a,b,curve){bg.moveTo(a[0],a[1]);if(curve){const m=displace((a[0]+b[0])/2,(a[1]+b[1])/2,.65);bg.quadraticCurveTo(m[0],m[1],b[0],b[1])}else bg.lineTo(b[0],b[1])}
+ for(let i=0;i<hubs.length;i++){const h=hubs[i],grid=grids[i];for(let k=0;k<h.arms;k++)for(let j=0;j<=h.rings;j++)vertex(h,k,j,grid[k][j])}
+ const curveMid=[0,0];function line(a,b,curve){bg.moveTo(a[0],a[1]);if(curve){const m=displace((a[0]+b[0])/2,(a[1]+b[1])/2,.65,curveMid);bg.quadraticCurveTo(m[0],m[1],b[0],b[1])}else bg.lineTo(b[0],b[1])}
  bg.beginPath();hubs.forEach((h,i)=>{const g=grids[i];for(let k=0;k<h.arms;k++)for(let j=1;j<=h.rings;j++)line(g[k][j],g[(k+1)%h.arms][j],true)});bg.strokeStyle=light?"rgba(158,72,94,.17)":"rgba(255,161,176,.19)";bg.stroke();
  bg.beginPath();hubs.forEach((h,i)=>{const g=grids[i];for(let k=0;k<h.arms;k++)for(let j=1;j<=h.rings;j++)line(g[k][j-1],g[k][j],true)});bg.strokeStyle=light?"rgba(148,62,87,.24)":"rgba(255,180,190,.27)";bg.lineWidth=1.12;bg.stroke();
  for(let i=0;i<hubs.length;i++){const h=hubs[i],g=grids[i];for(let q=0;q<2;q++){const pos=(t*.12+q*.5+i*.21)%1,k=Math.floor(pos*h.arms),f=pos*h.arms-k,j=Math.max(1,h.rings-1),a=g[k][j],b=g[(k+1)%h.arms][j];bg.fillStyle=light?"#b75a70":"#ffb6bd";bg.beginPath();bg.arc(lerp(a[0],b[0],f),lerp(a[1],b[1],f),2,0,TAU);bg.fill()}}
@@ -97,7 +91,7 @@ function background(dt=0){
   if(busy){
    if(walker.session!==active){walker.session=active;active.entrySide=walker.u<.5?1:-1;active.relocated=false}
    active.age+=dt;active.phase=servicePhase(active.age);
-   if(active.age>=3.85&&!active.relocated){walker.dir=-active.entrySide;walker.u=active.entrySide>0?1+margin/span:-margin/span;walker.lane=.30+((i+service.completed+2)%5)*.135;walker.angle=walker.dir>0?0:Math.PI;active.relocated=true}
+   if(active.age>=1.2&&!active.relocated){walker.dir=-active.entrySide;walker.u=active.entrySide>0?1+margin/span:-margin/span;walker.lane=.30+((i+service.completed+2)%5)*.135;walker.angle=walker.dir>0?0:Math.PI;active.relocated=true}
    if(active.relocated)walker.u+=walker.dir*dt*120/span;
    if(active.phase==="done"){service.completed++;walker.session=null}
   }else{
@@ -109,7 +103,7 @@ function background(dt=0){
   const visible=x>24&&x<W-24&&y>24&&y<H-24;
   if(!busy&&visible)snapshots.push({id:i,x,y,size});
   let opacity=1;
-  if(busy){const a=active.age;opacity=active.phase==="gone"?0:active.phase==="dissolve"?clamp(1-(a-1.25)/.6,0,1):active.phase==="reform"?clamp((a-3.85)/.6,0,1):1}
+  if(busy){const a=active.age;opacity=active.phase==="gone"?0:active.phase==="dissolve"?clamp(1-(a-.62)/.58,0,1):1}
   if(opacity>0&&x>-margin&&x<W+margin){bg.save();bg.globalAlpha=opacity;spider(bg,x,y,walker.angle,i*.8,size,light,false);bg.restore()}
   if(busy&&active.phase!=="done")scanVisual(bg,x,y,active.age,size,service.device,light);
  }
@@ -133,7 +127,7 @@ function graphFrame(){
 function paint(dt){if(dt){const s=1-Math.exp(-dt*9);mouse.x=lerp(mouse.x,mouse.tx,s);mouse.y=lerp(mouse.y,mouse.ty,s);mouse.energy=lerp(mouse.energy,mouse.active?1:0,s);graph.x=lerp(graph.x,graph.active?graph.tx:0,s);graph.y=lerp(graph.y,graph.active?graph.ty:0,s)}background(dt);if(heroVisible||!dt)graphFrame()}
 function wake(){if(!raf&&!paused()&&!document.hidden)raf=requestAnimationFrame(frame)}
 function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0}
-function frame(now){raf=0;if(paused()||document.hidden)return;if(!last||now-last>=1000/30-1){const dt=last?Math.min((now-last)/1000,.065):.033;last=now;t+=dt;paint(dt)}wake()}
+function frame(now){raf=0;if(paused()||document.hidden)return;if(!last||now-last>=1000/30-1){const dt=last?Math.min((now-last)/1000,.2):.033;last=now;t+=dt;paint(dt)}wake()}
 function sync(){if(paused()){stop();mouse.active=false;mouse.energy=0;graph.active=false;graph.x=graph.y=0;paint(0)}else wake()}
 let queued=false,event=null;addEventListener("pointermove",e=>{if(!fine.matches||paused())return;event=e;if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;const e=event;if(paused())return;if(!mouse.active){mouse.x=e.clientX;mouse.y=e.clientY}mouse.tx=e.clientX;mouse.ty=e.clientY;mouse.active=true;if(stage){const r=stage.getBoundingClientRect();graph.active=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;if(graph.active){graph.tx=clamp((e.clientX-r.left)/r.width*2-1,-1,1);graph.ty=clamp((e.clientY-r.top)/r.height*2-1,-1,1)}}})}},{passive:true});
 if(stage)stage.addEventListener("pointerleave",()=>{graph.active=false});function clear(){mouse.active=false;graph.active=false}document.addEventListener("pointerleave",clear);addEventListener("blur",clear);addEventListener("resize",resize,{passive:true});if("ResizeObserver"in window&&stage)new ResizeObserver(resize).observe(stage);if("IntersectionObserver"in window&&stage)new IntersectionObserver(([e])=>{heroVisible=e.isIntersecting}).observe(stage);document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else wake()});document.addEventListener("silk-motion-change",sync);media.addEventListener?.("change",sync);new MutationObserver(()=>{if(paused())paint(0)}).observe(root,{attributes:true,attributeFilter:["data-theme"]});resize();sync();

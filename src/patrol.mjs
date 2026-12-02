@@ -32,12 +32,13 @@ const speed=moving?(mode==="visit"?1.15:run?1.12:.78):0;
  pace+=(speed-pace)*(1-Math.exp(-dt*5));if(moving&&dt){const adv=Math.min(dist,pace*dt);px+=dx/dist*adv;py+=dy/dist*adv;const wanted=dx<0?Math.PI:0;heading=turn(heading,wanted,dt,5);step+=adv*8;}
  const aiming=mode==="service"&&service.session;
  gesture+=((aiming?1:0)-gesture)*(1-Math.exp(-dt*8));
- let gunAngle=0;
- if(mode==="service"){const sp=service.spiders.find(s=>s.id===visit);if(sp){const sx=(sp.x-w/2)*12/h,sy=(.5-sp.y/h)*12-.72,dx=sx-px,dy=sy-py;heading=turn(heading,dx<0?Math.PI:0,dt,8);gunAngle=Math.atan2(dy,Math.cos(heading)*dx);}}
+ let gunAngle=0,targetX=null,targetY=null;
+ if(mode==="service"){const sp=service.spiders.find(s=>s.id===visit);if(sp){targetX=(sp.x-w/2)*12/h;targetY=(.5-sp.y/h)*12-.72;const dx=targetX-px,dy=targetY-py;heading=turn(heading,dx<0?Math.PI:0,dt,8);gunAngle=Math.atan2(dy,Math.cos(heading)*dx);}}
  const swing=Math.min(.46,pace*.46);e.models.animate(t);sentinel.position.set(px,py,0);sentinel.scale.setScalar(w<700?.42:.55);sentinel.rotation.set(0,heading,0);
 gait.forEach(({hip,knee,side})=>{const v=Math.sin(step+(side===1?Math.PI:0));hip.rotation.x=v*swing;knee.rotation.x=Math.max(0,-v)*swing});
- arms.forEach(({shoulder,elbow,side})=>{const base=Math.sin(step+(side===1?0:Math.PI))*swing*.75;shoulder.rotation.x=base*(1-gesture);elbow.rotation.x=side===-1?-.2-.85*gesture:-.2;if(side===-1){shoulder.rotation.z=.12+1.05*gesture;elbow.rotation.z=-.25*gesture;}});
- scanner.rotation.z=gunAngle*gesture;
+ const poseAim=()=>{arms.forEach(({shoulder,elbow,side})=>{const base=Math.sin(step+(side===1?0:Math.PI))*swing*.75;shoulder.rotation.x=base*(1-gesture);elbow.rotation.x=side===-1?-.2-.85*gesture:-.2;const restZ=side*(.1+.035*Math.sin(t*.8+side)),aimZ=side===-1?gunAngle+Math.PI/2:gunAngle-Math.PI/2;shoulder.rotation.z=restZ*(1-gesture)+aimZ*gesture;elbow.rotation.z=(side===-1?-.12:.12)*gesture;});scanner.rotation.z=aiming?((-Math.PI/2+.12)*gesture):0;sentinel.updateMatrixWorld(true);};
+ poseAim();
+ if(aiming&&targetX!==null){for(let i=0;i<3;i++){const muzzle=scanner.localToWorld(e.devicePos.set(.98,-.035,.14));gunAngle=Math.atan2(targetY-muzzle.y,Math.cos(heading)*(targetX-muzzle.x));poseAim();}}
 head.rotation.y+=gesture*.15*Math.sin(t*1.5);
 torso.position.y=1.9+.025*Math.abs(Math.sin(step))*pace;
 scannerGlow.scale.set(.075*(1+gesture*.6),.075*(1+gesture*.6),.035);sensorRing.rotation.z=t*(1+gesture*2);

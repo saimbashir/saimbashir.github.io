@@ -2,7 +2,7 @@
 export function createModels(T, scene, low, patrolOnly=false){
 const boxG=new T.BoxGeometry(1,1,1),sphereG=new T.SphereGeometry(1,low?10:16,low?8:12),cylG=new T.CylinderGeometry(1,1,1,low?8:12);
 const mat=(color,metalness=.75,roughness=.35,emissive=0)=>new T.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:emissive?1.6:0});
-const armor=mat(0x273441,.85,.34),trim=mat(0x627b8f,.8,.3),dark=mat(0x111820,.45,.6),blue=mat(0x6ad9ff,.1,.35,0x37b9ff),red=mat(0xff5967,.1,.4,0xe7273f);
+const armor=mat(0x37242d,.85,.34),trim=mat(0x9b7781,.8,.3),dark=mat(0x1e1419,.45,.6),blue=mat(0xffa1af,.1,.35,0xff506f),red=mat(0xff5967,.1,.4,0xe7273f);
 function mesh(parent,g,m,x,y,z,sx,sy,sz){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o}
 function box(p,m,x,y,z,a,b,c){return mesh(p,boxG,m,x,y,z,a,b,c)}
 function ball(p,m,x,y,z,a,b,c){return mesh(p,sphereG,m,x,y,z,a,b,c)}

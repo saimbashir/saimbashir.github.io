@@ -48,14 +48,14 @@ function spiderHit(x,y,angle,phase,size){
  const px=(dx*c+dy*s)/size,py=(-dx*s+dy*c)/size;
  if((px/8)**2+((py-3)/11)**2<=1|| (px/5.5)**2+((py+8)/5)**2<=1)return true;
  for(const side of [-1,1])for(let i=0;i<4;i++){
- const w=Math.sin(t*4.1+i*1.5+phase+(side>0?Math.PI:0))*2.2;
- const ax=side*4,ay=-7+i*4,bx=side*(13+i%2*3),by=-13+i*8+w,cx=side*(21+i%2*3),cy=-9+i*8-w;
+ const gait=t*9.5+(i%2)*Math.PI+(side>0?Math.PI:0)+phase,stride=Math.sin(gait),lift=Math.max(0,Math.cos(gait));
+ const ax=side*4,ay=-5+i*4,bx=side*(13+lift*2),by=ay-stride*3.3,cx=side*(22+lift*2),cy=ay-stride*6;
  if(segmentDistance(px,py,ax,ay,bx,by)<=2.3||segmentDistance(px,py,bx,by,cx,cy)<=2.3)return true;
  }
  return false;
 }
 function spider(ctx,x,y,angle,phase,size,light,hovered=false){
-ctx.save();ctx.translate(x,y);ctx.rotate(angle+Math.PI/2);ctx.scale(size,size);ctx.lineJoin="round";ctx.lineCap="round";
+ctx.save();ctx.translate(x,y+Math.sin(t*9.5+phase)*.55*size);ctx.rotate(angle+Math.PI/2);ctx.scale(size,size);ctx.lineJoin="round";ctx.lineCap="round";
 if(hovered){
  // A decorative, non-flashing red halo and short luminous beams, drawn only on direct hover.
  const aura=ctx.createRadialGradient(0,0,4,0,0,38);aura.addColorStop(0,"rgba(255,56,78,.34)");aura.addColorStop(.55,"rgba(255,40,68,.13)");aura.addColorStop(1,"rgba(255,40,68,0)");ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,0,38,0,TAU);ctx.fill();
@@ -69,7 +69,7 @@ if(hovered){
  ctx.restore();
 }
 ctx.fillStyle=light?"#782c3d26":"#05020788";ctx.beginPath();ctx.ellipse(2,5,21,13,0,0,TAU);ctx.fill();
-for(const side of [-1,1])for(let i=0;i<4;i++){const w=Math.sin(t*4.1+i*1.5+phase+(side>0?Math.PI:0))*2.2;ctx.beginPath();ctx.moveTo(side*4,-7+i*4);ctx.lineTo(side*(13+i%2*3),-13+i*8+w);ctx.lineTo(side*(21+i%2*3),-9+i*8-w);ctx.strokeStyle=light?"#6b3947":"#291521";ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle=hovered?"#ff8a9b":light?"#af6878":"#e9a1ab";ctx.lineWidth=hovered?2.1:1.7;ctx.stroke();}
+for(const side of [-1,1])for(let i=0;i<4;i++){const gait=t*9.5+(i%2)*Math.PI+(side>0?Math.PI:0)+phase,stride=Math.sin(gait),lift=Math.max(0,Math.cos(gait)),ax=side*4,ay=-5+i*4,bx=side*(13+lift*2),by=ay-stride*3.3,cx=side*(22+lift*2),cy=ay-stride*6;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(cx,cy);ctx.strokeStyle=light?"#6b3947":"#291521";ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle=hovered?"#ff8a9b":light?"#af6878":"#e9a1ab";ctx.lineWidth=hovered?2.1:1.7;ctx.stroke();}
 const g=ctx.createRadialGradient(-3,-5,1,0,3,12);g.addColorStop(0,light?"#ffcbd0":"#ffd8d7");g.addColorStop(.44,"#a76c7c");g.addColorStop(1,"#43212e");ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,3,8,11,0,0,TAU);ctx.fill();ctx.strokeStyle="#f0a3a9";ctx.lineWidth=.8;ctx.stroke();ctx.beginPath();ctx.ellipse(0,-8,5.5,5,0,0,TAU);ctx.fill();ctx.stroke();
 const eyePulse=.88+.12*Math.sin(t*1.8+phase);for(const side of [-1,1]){const eyeX=side*2.4;const halo=ctx.createRadialGradient(eyeX,-10,0,eyeX,-10,hovered?13:9);halo.addColorStop(0,"rgba(255,35,55,"+eyePulse*.82+")");halo.addColorStop(.35,"rgba(255,23,45,"+eyePulse*.34+")");halo.addColorStop(1,"rgba(255,23,45,0)");ctx.fillStyle=halo;ctx.beginPath();ctx.arc(eyeX,-10,hovered?13:9,0,TAU);ctx.fill()}ctx.shadowColor="#ff2038";ctx.shadowBlur=hovered?18:13;ctx.fillStyle=hovered?"#ff8190":"#ff4257";ctx.beginPath();ctx.arc(-2.4,-10,1.7,0,TAU);ctx.moveTo(4.1,-10);ctx.arc(2.4,-10,1.7,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#fff1df";ctx.beginPath();ctx.arc(-2.4,-10,.65,0,TAU);ctx.moveTo(3.05,-10);ctx.arc(2.4,-10,.65,0,TAU);ctx.fill();ctx.restore();
 }
@@ -95,7 +95,7 @@ function background(dt=0){
    if(active.relocated)walker.u+=walker.dir*dt*120/span;
    if(active.phase==="done"){service.completed++;walker.session=null}
   }else{
-   walker.u+=walker.dir*dt*(23+i%4*4)/span;
+  walker.u+=walker.dir*dt*(34+i%4*4.5)/span;
    if(walker.u>1+margin/span||walker.u< -margin/span){walker.dir=-walker.dir;walker.u=walker.dir>0?-margin/span:1+margin/span}
   }
   const x=walker.u*W,y=clamp((walker.lane+.018*Math.sin(t*.7+i))*H,margin,H-margin),angle=walker.dir>0?0:Math.PI;

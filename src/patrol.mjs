@@ -1,18 +1,47 @@
 /* Transparent WebGL walking character. */
 (function patrol(){
 "use strict";const mount=document.querySelector("#patrol-layer");if(!mount)return;
-const root=document.documentElement,media=matchMedia("(prefers-reduced-motion: reduce)");let e=null,loading=false,failed=false,raf=0,last=0,t=0,w=0,h=0;let px=0,py=-3.4,tx=0,ty=-3.4,wait=0,step=0,heading=0,pace=0,run=false,ready=false;const history=[];const rand=(a,b)=>a+Math.random()*(b-a);function choose(){const limit=5.2*w/Math.max(h,1);let x,y;for(let j=0;j<15;j++){x=rand(-limit,limit);y=rand(-4.6,-2.4);if(Math.abs(x-px)>limit*.35&&history.every(v=>Math.abs(v-x)>limit*.18))break}tx=x;ty=y;history.push(x);if(history.length>3)history.shift();run=Math.random()<.25;ready=true;}
+const root=document.documentElement,media=matchMedia("(prefers-reduced-motion: reduce)");let e=null,loading=false,failed=false,raf=0,last=0,t=0,w=0,h=0;let px=0,py=-3.4,tx=0,ty=-3.4,wait=0,step=0,heading=0,pace=0,run=false,mode="wander",ready=false,visit=null,visitAge=0,lastId=-1,missing=0,gesture=0;
+const service=window.__roseService||(window.__roseService={spiders:[],session:null,device:null,completed:0});
+const history=[],rand=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function choose(){const limit=5.2*w/Math.max(h,1);let x=px,y=py;for(let j=0;j<15;j++){x=clamp(px+rand(-3.2,3.2),-limit,limit);y=rand(-4.4,-2.8);if(Math.abs(x-px)>Math.min(1.2,limit*.35)&&history.every(v=>Math.abs(v-x)>limit*.10))break}tx=x;ty=y;history.push(x);if(history.length>3)history.shift();run=Math.random()<.2;mode="wander";ready=true;visit=null;wait=0}
+function pickVisit(){const visible=service.spiders.filter(s=>s.id!==lastId&&s.y>h*.25);const all=visible.length?visible:service.spiders.filter(s=>s.id!==lastId);if(!all.length)return false;
+const fromX=w/2+px*h/12;const ranked=all.slice().sort((a,b)=>Math.abs(a.x-fromX)-Math.abs(b.x-fromX));visit=ranked[Math.floor(Math.random()*Math.min(3,ranked.length))].id;visitAge=0;missing=0;mode="visit";wait=0;return true;}
+function cancelService(){service.session=null;service.device=null;visit=null;mode="wander";ready=false;}
 const paused=()=>media.matches||root.dataset.motion==="paused"||document.hidden;
 function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0}
 function wake(){if(!raf&&e&&!paused()&&!failed)raf=requestAnimationFrame(frame)}
 function resize(){if(!e)return;w=innerWidth;h=innerHeight;const ar=w/h;e.camera.left=-6*ar;e.camera.right=6*ar;e.camera.top=6;e.camera.bottom=-6;e.camera.updateProjectionMatrix();e.renderer.setSize(w,h,false);draw()}
-function draw(dt=0){if(!e)return;const {sentinel,gait,arms,torso}=e.models;const limit=5.2*w/Math.max(h,1);px=Math.max(-limit,Math.min(limit,px));if(!ready||Math.abs(tx)>limit)choose();const dx=tx-px,dy=ty-py,dist=Math.hypot(dx,dy);
-if(dist<.08){if(wait<=0){wait=rand(.7,2.2)}else{wait-=dt;if(wait<=0){wait=0;choose()}}}
-const moving=dist>=.08&&wait===0;const speed=moving?(run?1.05:.60):0;pace+=(speed-pace)*(1-Math.exp(-dt*4));if(moving&&dt){const adv=Math.min(dist,pace*dt);px+=dx/dist*adv;py+=dy/dist*adv;const wanted=dx>=0?1.1:-1.1;heading+=(wanted-heading)*(1-Math.exp(-dt*5));step+=adv*8;}
+function draw(dt=0){
+if(!e)return;const {sentinel,gait,arms,torso,head,scanner,scannerGlow,sensorRing}=e.models;
+const limit=5.2*w/Math.max(h,1);px=clamp(px,-limit,limit);if(!ready||Math.abs(tx)>limit)choose();
+if(mode==="visit"){
+ visitAge+=dt;const sp=service.spiders.find(s=>s.id===visit);
+ if(!sp){missing+=dt;if(missing>1.1)choose()}
+ else{missing=0;const x=(sp.x-w/2)*12/h;tx=clamp(x+(x>px?-.50:.50),-limit,limit);ty=clamp(-3.3-(sp.y/h-.5)*1.6,-4.5,-2.5);if(Math.hypot(tx-px,ty-py)<.24||visitAge>8.5){service.session={id:visit,age:0,phase:"scan"};mode="service";wait=0;}}
+}
+if(mode==="service"&&(!service.session||service.session.phase==="done")){if(service.session&&!service.session.cancelled)lastId=service.session.id;service.session=null;mode="rest";wait=rand(.5,1.2);visit=null;}
+if(mode==="rest"){wait-=dt;if(wait<=0)choose()}
+let dx=tx-px,dy=ty-py,dist=Math.hypot(dx,dy);
+if(mode==="wander"&&dist<.1){if(wait<=0)wait=rand(.55,1.25);else{wait-=dt;if(wait<=0){wait=0;if(!pickVisit())choose()}}}
+dx=tx-px;dy=ty-py;dist=Math.hypot(dx,dy);
+const moving=(mode==="wander"||mode==="visit")&&dist>=.1&&wait===0;
+const speed=moving?(mode==="visit"?1.15:run?1.12:.78):0;
+pace+=(speed-pace)*(1-Math.exp(-dt*5));if(moving&&dt){const adv=Math.min(dist,pace*dt);px+=dx/dist*adv;py+=dy/dist*adv;const wanted=dx>=0?1.1:-1.1;heading+=(wanted-heading)*(1-Math.exp(-dt*5));step+=adv*8;}
+const scanning=mode==="service"&&service.session&&service.session.phase==="scan";
+gesture+=((scanning?1:0)-gesture)*(1-Math.exp(-dt*5));
+if(mode==="service"){const sp=service.spiders.find(s=>s.id===visit);if(sp){const wanted=sp.x>w/2+px*h/12?.6:-.6;heading+=(wanted-heading)*(1-Math.exp(-dt*4));}}
 const swing=Math.min(.46,pace*.46);e.models.animate(t);sentinel.position.set(px,py,0);sentinel.scale.setScalar(w<700?.42:.55);sentinel.rotation.y=heading;
-gait.forEach(({hip,knee,side})=>{const v=Math.sin(step+(side===1?Math.PI:0));hip.rotation.x=v*swing;knee.rotation.x=Math.max(0,-v)*swing});arms.forEach(({shoulder,elbow,side})=>{shoulder.rotation.x=Math.sin(step+(side===1?0:Math.PI))*swing*.75;elbow.rotation.x=-.2});torso.position.y=1.9+.025*Math.abs(Math.sin(step))*pace;e.ring.position.set(px,py+.08,0);e.ring.rotation.x=-Math.PI/2+.22;e.ring.scale.setScalar(.5+.06*Math.sin(t*2));e.renderer.render(e.scene,e.camera)}
+gait.forEach(({hip,knee,side})=>{const v=Math.sin(step+(side===1?Math.PI:0));hip.rotation.x=v*swing;knee.rotation.x=Math.max(0,-v)*swing});
+arms.forEach(({shoulder,elbow,side})=>{const base=Math.sin(step+(side===1?0:Math.PI))*swing*.75;shoulder.rotation.x=side===-1?base*(1-gesture)-.38*gesture:base;elbow.rotation.x=side===-1?-.2-.85*gesture:-.2;});
+head.rotation.y+=gesture*.15*Math.sin(t*1.5);
+torso.position.y=1.9+.025*Math.abs(Math.sin(step))*pace;
+scannerGlow.scale.set(.075*(1+gesture*.6),.075*(1+gesture*.6),.035);sensorRing.rotation.z=t*(1+gesture*2);
+e.ring.position.set(px,py+.08,0);e.ring.rotation.x=-Math.PI/2+.22;e.ring.scale.setScalar(.5+.06*Math.sin(t*2)+gesture*.18);
+sentinel.updateMatrixWorld(true);const v=scanner.getWorldPosition(e.devicePos);v.project(e.camera);service.device={x:(v.x+1)*w/2,y:(1-v.y)*h/2};
+e.renderer.render(e.scene,e.camera)}
 function frame(now){raf=0;if(paused()||failed)return;if(!last||now-last>=1000/24-1){const dt=last?Math.min((now-last)/1000,.07):.04;last=now;t+=dt;draw(dt)}wake()}
-async function load(){if(e||loading||failed||paused())return;loading=true;try{const [T,M]=await Promise.all([import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"),import("./scenes/models.mjs?v=rose22")]);if(paused())return;const renderer=new T.WebGLRenderer({alpha:true,antialias:false,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.15));renderer.setClearColor(0,0);renderer.outputColorSpace=T.SRGBColorSpace;const scene=new T.Scene(),camera=new T.OrthographicCamera(-10,10,6,-6,.1,50);camera.position.set(0,0,15);camera.lookAt(0,0,0);scene.add(new T.HemisphereLight(0xffe0e6,0x50303b,2.8));const light=new T.DirectionalLight(0xffc7d2,3.2);light.position.set(-3,6,8);scene.add(light);const rim=new T.DirectionalLight(0xff4b66,1.5);rim.position.set(3,1,-2);scene.add(rim);const models=M.createModels(T,scene,innerWidth<700,true),ring=new T.Mesh(new T.RingGeometry(.72,.76,32),new T.MeshBasicMaterial({color:0xffa1af,transparent:true,opacity:.3,side:T.DoubleSide,depthWrite:false}));scene.add(ring);e={renderer,scene,camera,models,ring};mount.append(renderer.domElement);renderer.domElement.addEventListener("webglcontextlost",v=>{v.preventDefault();failed=true;stop();mount.replaceChildren()});resize();wake()}catch{failed=true;mount.replaceChildren()}finally{loading=false}}
+async function load(){if(e||loading||failed||paused())return;loading=true;try{const [T,M]=await Promise.all([import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"),import("./scenes/models.mjs?v=rose23")]);if(paused())return;const renderer=new T.WebGLRenderer({alpha:true,antialias:false,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.15));renderer.setClearColor(0,0);renderer.outputColorSpace=T.SRGBColorSpace;const scene=new T.Scene(),camera=new T.OrthographicCamera(-10,10,6,-6,.1,50);camera.position.set(0,0,15);camera.lookAt(0,0,0);scene.add(new T.HemisphereLight(0xffe0e6,0x50303b,2.8));const light=new T.DirectionalLight(0xffc7d2,3.2);light.position.set(-3,6,8);scene.add(light);const rim=new T.DirectionalLight(0xff4b66,1.5);rim.position.set(3,1,-2);scene.add(rim);const models=M.createModels(T,scene,innerWidth<700,true),ring=new T.Mesh(new T.RingGeometry(.72,.76,32),new T.MeshBasicMaterial({color:0xffa1af,transparent:true,opacity:.3,side:T.DoubleSide,depthWrite:false}));scene.add(ring);e={renderer,scene,camera,models,ring,devicePos:new T.Vector3()};mount.append(renderer.domElement);renderer.domElement.addEventListener("webglcontextlost",v=>{v.preventDefault();failed=true;stop();cancelService();mount.replaceChildren()});resize();wake()}catch{failed=true;cancelService();mount.replaceChildren()}finally{loading=false}}
 function sync(){if(paused()){stop();if(media.matches)mount.style.visibility="hidden"}else{mount.style.visibility="visible";e?wake():load()}}
 addEventListener("resize",resize,{passive:true});document.addEventListener("visibilitychange",sync);document.addEventListener("silk-motion-change",sync);media.addEventListener?.("change",sync);sync();
 })();

@@ -47,7 +47,7 @@ function spiderHit(x,y,angle,phase,size){
  const theta=angle+Math.PI/2,c=Math.cos(theta),s=Math.sin(theta);
  const px=(dx*c+dy*s)/size,py=(-dx*s+dy*c)/size;
  if((px/8)**2+((py-3)/11)**2<=1|| (px/5.5)**2+((py+8)/5)**2<=1)return true;
- for(const side of [-1,1])for(let i=0;i<4;i++){
+ for(const side of [-1,1])for(const i of [0,3]){
  const w=Math.sin(t*8+i*1.5+phase+(side>0?Math.PI:0))*3.4;
  const ax=side*4,ay=-7+i*4,bx=side*(13+i%2*3),by=-13+i*8+w,cx=side*(21+i%2*3),cy=-9+i*8-w;
  if(segmentDistance(px,py,ax,ay,bx,by)<=2.3||segmentDistance(px,py,bx,by,cx,cy)<=2.3)return true;
@@ -69,7 +69,7 @@ if(hovered){
  ctx.restore();
 }
 ctx.fillStyle=light?"#782c3d26":"#05020788";ctx.beginPath();ctx.ellipse(2,5,21,13,0,0,TAU);ctx.fill();
-for(const side of [-1,1])for(let i=0;i<4;i++){const w=Math.sin(t*8+i*1.5+phase+(side>0?Math.PI:0))*3.4;ctx.beginPath();ctx.moveTo(side*4,-7+i*4);ctx.lineTo(side*(13+i%2*3),-13+i*8+w);ctx.lineTo(side*(21+i%2*3),-9+i*8-w);ctx.strokeStyle=light?"#6b3947":"#291521";ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle=hovered?"#ff8a9b":light?"#af6878":"#e9a1ab";ctx.lineWidth=hovered?2.1:1.7;ctx.stroke();}
+for(const side of [-1,1])for(const i of [0,3]){const w=Math.sin(t*8+i*1.5+phase+(side>0?Math.PI:0))*3.4,ax=side*4,ay=-7+i*4,bx=side*(13+i%2*3),by=-13+i*8+w,cx=side*(21+i%2*3),cy=-9+i*8-w;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(cx,cy);ctx.strokeStyle=light?"#6b3947":"#291521";ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle=hovered?"#ff8a9b":light?"#af6878":"#e9a1ab";ctx.lineWidth=hovered?2.1:1.7;ctx.stroke();ctx.beginPath();ctx.arc(bx,by,1.35,0,TAU);ctx.fillStyle=light?"#d398a3":"#f2b5bb";ctx.fill();}
 const g=ctx.createRadialGradient(-3,-5,1,0,3,12);g.addColorStop(0,light?"#ffcbd0":"#ffd8d7");g.addColorStop(.44,"#a76c7c");g.addColorStop(1,"#43212e");ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,3,8,11,0,0,TAU);ctx.fill();ctx.strokeStyle="#f0a3a9";ctx.lineWidth=.8;ctx.stroke();ctx.beginPath();ctx.ellipse(0,-8,5.5,5,0,0,TAU);ctx.fill();ctx.stroke();
 const eyePulse=.88+.12*Math.sin(t*1.8+phase);for(const side of [-1,1]){const eyeX=side*2.4;const halo=ctx.createRadialGradient(eyeX,-10,0,eyeX,-10,hovered?13:9);halo.addColorStop(0,"rgba(255,35,55,"+eyePulse*.82+")");halo.addColorStop(.35,"rgba(255,23,45,"+eyePulse*.34+")");halo.addColorStop(1,"rgba(255,23,45,0)");ctx.fillStyle=halo;ctx.beginPath();ctx.arc(eyeX,-10,hovered?13:9,0,TAU);ctx.fill()}ctx.shadowColor="#ff2038";ctx.shadowBlur=hovered?18:13;ctx.fillStyle=hovered?"#ff8190":"#ff4257";ctx.beginPath();ctx.arc(-2.4,-10,1.7,0,TAU);ctx.moveTo(4.1,-10);ctx.arc(2.4,-10,1.7,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#fff1df";ctx.beginPath();ctx.arc(-2.4,-10,.65,0,TAU);ctx.moveTo(3.05,-10);ctx.arc(2.4,-10,.65,0,TAU);ctx.fill();ctx.restore();
 }

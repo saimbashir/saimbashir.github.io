@@ -9,7 +9,7 @@ let W=0,H=0,GW=0,GH=0,hubs=[],grids=[],raf=0,last=0,t=0,heroVisible=true;
 const service=window.__roseService||(window.__roseService={spiders:[],session:null,device:null,completed:0});
 const walkers=new Map();
 function turnAngle(from,to,dt){return from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*(1-Math.exp(-dt*7))}
-function servicePhase(age){return age<.035?"aim":age<.16?"fire":age<.34?"dissolve":age<.43?"gone":"done";}
+function servicePhase(age){return age<.035?"aim":age<.16?"fire":age<.48?"dissolve":age<.56?"gone":"done";}
 function scanVisual(ctx,x,y,age,size,device,light){
  const phase=servicePhase(age),warm="#ff7b37",fired=age>=.035&&age<.16;ctx.save();ctx.lineCap="round";
  // A straight, fast energy round travels directly from the muzzle to the spider.
@@ -17,8 +17,8 @@ function scanVisual(ctx,x,y,age,size,device,light){
   ctx.shadowColor=warm;ctx.shadowBlur=16;ctx.strokeStyle="#ff6b35";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(device.x,device.y);ctx.lineTo(bx-ux*15,by-uy*15);ctx.stroke();ctx.strokeStyle="#fff2c9";ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(device.x,device.y);ctx.lineTo(bx,by);ctx.stroke();ctx.fillStyle="#fff8dc";ctx.beginPath();ctx.arc(bx,by,4.5,0,TAU);ctx.fill();
  }
  // Bright fireball, hot core and outward sparks make each hit easy to see.
- if(phase==="dissolve"){const k=clamp((age-.16)/.18,0,1),radius=(10+k*34)*size;ctx.save();ctx.globalAlpha=1-k;ctx.shadowColor="#ff4b1c";ctx.shadowBlur=24;const g=ctx.createRadialGradient(x,y,1,x,y,radius);g.addColorStop(0,"#fffbe0");g.addColorStop(.25,"#ffd45e");g.addColorStop(.62,"#ff6825");g.addColorStop(1,"#ef291b00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,radius,0,TAU);ctx.fill();
-  for(let j=0;j<18;j++){const a=j*2.39996,travel=(8+k*(25+(j%5)*5))*size,px=x+Math.cos(a)*travel,py=y+Math.sin(a)*travel;ctx.globalAlpha=(1-k)*.9;ctx.strokeStyle=j%4===0?"#fff4c8":"#ff6a26";ctx.lineWidth=j%3===0?2.5:1.5;ctx.beginPath();ctx.moveTo(px-Math.cos(a)*7,py-Math.sin(a)*7);ctx.lineTo(px+Math.cos(a)*3,py+Math.sin(a)*3);ctx.stroke()}ctx.restore()}
+ if(phase==="dissolve"){const k=clamp((age-.16)/.32,0,1),radius=(12+k*52)*size;ctx.save();ctx.globalAlpha=1-k*.65;ctx.shadowColor="#ff4b1c";ctx.shadowBlur=30;const g=ctx.createRadialGradient(x,y,1,x,y,radius);g.addColorStop(0,"#fffbe0");g.addColorStop(.2,"#ffd45e");g.addColorStop(.58,"#ff6825");g.addColorStop(1,"#ef291b00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,radius,0,TAU);ctx.fill();
+  for(let j=0;j<18;j++){const a=j*2.39996,travel=(8+k*(25+(j%5)*5))*size,px=x+Math.cos(a)*travel,py=y+Math.sin(a)*travel;ctx.globalAlpha=(1-k)*.9;ctx.strokeStyle=j%4===0?"#fff4c8":"#ff6a26";ctx.lineWidth=j%3===0?2.5:1.5;ctx.beginPath();ctx.moveTo(px-Math.cos(a)*7,py-Math.sin(a)*7);ctx.lineTo(px+Math.cos(a)*3,py+Math.sin(a)*3);ctx.stroke()}ctx.restore();ctx.save();ctx.globalAlpha=1-k*.45;ctx.textAlign="center";ctx.font="700 11px system-ui,sans-serif";ctx.fillStyle="#fff5d5";ctx.shadowColor="#ff592b";ctx.shadowBlur=10;ctx.fillText("TARGET DOWN",x,y-radius-7);ctx.restore()}
  if(phase==="gone"){ctx.globalAlpha=.13;ctx.strokeStyle=warm;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,10*size,0,TAU);ctx.stroke()}
  ctx.restore();
 }
@@ -122,7 +122,7 @@ function background(dt=0){
   const busy=active&&active.id===i&&active.phase!=="done";
   if(busy){
    if(walker.session!==active){walker.session=active;active.entrySide=walker.u<.5?1:-1;active.relocated=false}
-   active.age+=dt;active.phase=servicePhase(active.age);if(active.age>=.16&&walker.killedSession!==active){walker.killedSession=active;walker.respawnAt=t+3.2}
+    active.age+=dt;active.phase=servicePhase(active.age);if(active.age>=.16&&walker.killedSession!==active){walker.killedSession=active;walker.respawnAt=t+9}
    if(active.age>=1.2&&!active.relocated){walker.dir=-active.entrySide;walker.u=active.entrySide>0?1+margin/span:-margin/span;walker.lane=.30+((i+service.completed+2)%5)*.135;walker.angle=walker.dir>0?0:Math.PI;active.relocated=true}
    if(active.relocated)walker.u+=walker.dir*dt*120/span;
    if(active.phase==="done"){service.completed++;walker.session=null}
@@ -141,7 +141,7 @@ function background(dt=0){
   const dormant=walker.respawnAt&&t<walker.respawnAt;
   if(!busy&&!dormant&&visible)snapshots.push({id:i,x,y,size});
   let opacity=1;
-  if(busy){const a=active.age;opacity=active.phase==="gone"?0:active.phase==="dissolve"?clamp(1-(a-.62)/.58,0,1):1}
+  if(busy){const a=active.age;opacity=active.phase==="gone"?0:active.phase==="dissolve"?clamp(1-(a-.16)/.32,0,1):1}
   if(opacity>0&&!dormant&&x>-margin&&x<W+margin){bg.save();bg.globalAlpha=opacity;spider(bg,x,y,walker.angle,i*.8,size,light,false);bg.restore()}
   if(busy&&active.phase!=="done")scanVisual(bg,x,y,active.age,size,service.device,light);
  }

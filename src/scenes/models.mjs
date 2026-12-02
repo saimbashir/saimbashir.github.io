@@ -52,15 +52,17 @@ export function createModels(T, scene, low, patrolOnly = false) {
     arms.push({ shoulder, elbow, side });
   }
 
-  // Compact handheld field instrument, with a lens hood, status strip and raised controls.
-  const scanner = new T.Group(); scanner.position.set(0, -.41, .16); arms.find(a => a.side === -1).elbow.add(scanner);
-  box(scanner, dark, 0, -.08, .04, .24, .22, .13);
-  box(scanner, edge, 0, -.07, .115, .19, .13, .025);
-  box(scanner, gold, 0, -.025, .135, .1, .025, .018);
-  ball(scanner, glass, 0, -.14, .13, .067, .067, .025);
-  const sensorRing = mesh(scanner, new T.TorusGeometry(.09, .012, 6, low ? 12 : 20), edge, 0, -.14, .15, 1, 1, 1);
-  const scannerGlow = ball(scanner, gold, 0, -.14, .163, .035, .035, .018);
-  const scannerLens = ball(scanner, glass, 0, -.14, .177, .018, .018, .01);
+  // Oversized, clearly visible sci-fi blaster held out in front of the hunter.
+  const scanner = new T.Group(); scanner.position.set(.02, -.35, .22); arms.find(a => a.side === -1).elbow.add(scanner);
+  box(scanner, dark, .3, -.06, 0, .72, .26, .28);
+  box(scanner, edge, .34, .055, .015, .68, .075, .3);
+  box(scanner, gold, .68, -.035, 0, .42, .17, .2);
+  box(scanner, edge, .88, -.035, 0, .12, .21, .23);
+  box(scanner, dark, .2, -.29, .02, .19, .38, .22);
+  box(scanner, gold, .18, -.13, .15, .11, .12, .055);
+  const sensorRing = mesh(scanner, new T.TorusGeometry(.1, .018, 6, low ? 12 : 20), edge, .89, -.035, .12, 1, 1, 1);
+  const scannerGlow = ball(scanner, gold, .9, -.035, .14, .065, .065, .035);
+  const scannerLens = ball(scanner, glass, .92, -.035, .17, .033, .033, .02);
 
   const gait = [];
   for (const side of [-1, 1]) {

@@ -8,27 +8,17 @@ if(!bg&&!gc)return;
 let W=0,H=0,GW=0,GH=0,hubs=[],grids=[],raf=0,last=0,t=0,heroVisible=true;
 const service=window.__roseService||(window.__roseService={spiders:[],session:null,device:null,completed:0});
 const walkers=new Map();
-function servicePhase(age){return age<1.25?"scan":age<1.85?"dissolve":age<3.85?"gone":age<4.45?"reform":"done";}
+function servicePhase(age){return age<.22?"aim":age<.62?"fire":age<1.2?"dissolve":age<1.7?"gone":"done";}
 function scanVisual(ctx,x,y,age,size,device,light){
- const phase=servicePhase(age),color=light?"#b76732":"#ffad68",warm="#ff7b37";ctx.save();ctx.lineCap="round";
- const scan=phase==="scan",dissolve=phase==="dissolve",reform=phase==="reform",q=scan?age/1.25:dissolve?(age-1.25)/.6:reform?(age-3.85)/.6:0;
- // Layered acquisition reticle and a moving energy pulse from the handheld instrument.
- if(scan&&device){const pulse=.55+.25*Math.sin(age*9),sweep=(age*1.7)%1;ctx.save();ctx.globalAlpha=pulse;ctx.shadowColor=warm;ctx.shadowBlur=10;
-  const beam=ctx.createLinearGradient(device.x,device.y,x,y);beam.addColorStop(0,"#fff0d1");beam.addColorStop(.3,warm);beam.addColorStop(1,color);ctx.strokeStyle=beam;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(device.x,device.y);ctx.quadraticCurveTo((device.x+x)/2+18,(device.y+y)/2-30,x,y);ctx.stroke();
-  const px=device.x+(x-device.x)*sweep,py=device.y+(y-device.y)*sweep;ctx.fillStyle="#fff4da";ctx.beginPath();ctx.arc(px,py,2.4,0,TAU);ctx.fill();ctx.restore();
-  for(let j=0;j<3;j++){const r=(18+j*9+((age*22+j*12)%12))*size;ctx.globalAlpha=.34-j*.07;ctx.strokeStyle=j===0?"#ffe8bc":color;ctx.lineWidth=j===0?1.5:1;ctx.setLineDash(j===1?[3,5]:[]);ctx.beginPath();ctx.arc(x,y,r,age*1.3+j,age*1.3+j+Math.PI*(1.05+j*.15));ctx.stroke()}ctx.setLineDash([]);
-  const a=14*size;ctx.globalAlpha=.72;ctx.strokeStyle="#ffe7c4";ctx.lineWidth=1.3;for(const sx of [-1,1])for(const sy of [-1,1]){ctx.beginPath();ctx.moveTo(x+sx*a,y+sy*(a-6));ctx.lineTo(x+sx*a,y+sy*a);ctx.lineTo(x+sx*(a-6),y+sy*a);ctx.stroke()}
+ const phase=servicePhase(age),warm="#ff7b37",fired=age>=.22&&age<.62;ctx.save();ctx.lineCap="round";
+ // A straight, fast energy round travels directly from the muzzle to the spider.
+ if(fired&&device){const p=clamp((age-.22)/.4,0,1),bx=device.x+(x-device.x)*p,by=device.y+(y-device.y)*p,dx=x-device.x,dy=y-device.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
+  ctx.shadowColor=warm;ctx.shadowBlur=16;ctx.strokeStyle="#ff6b35";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(device.x,device.y);ctx.lineTo(bx-ux*15,by-uy*15);ctx.stroke();ctx.strokeStyle="#fff2c9";ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(device.x,device.y);ctx.lineTo(bx,by);ctx.stroke();ctx.fillStyle="#fff8dc";ctx.beginPath();ctx.arc(bx,by,4.5,0,TAU);ctx.fill();
  }
- // Expanding energy shell, followed by deterministic sparks and digital fragments.
- if(dissolve){const k=clamp(q,0,1),ease=k*k*(3-2*k);ctx.save();ctx.globalAlpha=1-k*.55;ctx.shadowColor=warm;ctx.shadowBlur=14;
-  for(let j=0;j<3;j++){const r=(13+j*7+ease*54)*size;ctx.globalAlpha=(1-k)*(.62-j*.13);ctx.strokeStyle=j===0?"#fff0d5":j===1?warm:color;ctx.lineWidth=j===0?2.2:1.3;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke()}ctx.restore();
-  for(let j=0;j<24;j++){const seed=j*2.39996,a=seed+Math.sin(j*17.7)*.2,travel=(8+ease*(22+(j%6)*7))*size,dx=Math.cos(a),dy=Math.sin(a),tail=4+(j%4)*2;const px=x+dx*travel,py=y+dy*travel;ctx.globalAlpha=(1-k)*(.52+(j%3)*.12);ctx.strokeStyle=j%5===0?"#fff2d8":warm;ctx.lineWidth=j%4===0?1.8:1;ctx.beginPath();ctx.moveTo(px-dx*tail,py-dy*tail);ctx.lineTo(px+dx*tail*.45,py+dy*tail*.45);ctx.stroke();
-   if(j<14){const bx=x+Math.sin(j*8.4)*9*size+dx*travel*.55,by=y+Math.cos(j*4.2)*11*size+dy*travel*.55;ctx.globalAlpha=(1-k)*.72;ctx.fillStyle=j%3===0?"#fff0d5":warm;ctx.fillRect(bx,by,(j%3+1)*2*size,(j%4+1)*1.5*size)}}
- }
- // Brief reassembly shimmer; the spider is already relocated to the opposite edge.
- if(reform){const fade=clamp(q,0,1),r=(50-36*fade)*size;ctx.save();ctx.globalAlpha=(1-fade)*.42;ctx.shadowColor=warm;ctx.shadowBlur=10;ctx.strokeStyle="#ffe8c8";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();ctx.restore();
-  for(let j=0;j<12;j++){const a=j*TAU/12-age*.7,rr=(r+18*fade)*(.75+.25*Math.sin(j*8+age*6));ctx.globalAlpha=(1-fade)*.68;ctx.fillStyle=j%4===0?"#fff1d6":warm;ctx.beginPath();ctx.arc(x+Math.cos(a)*rr,y+Math.sin(a)*rr,1.1+(j%3)*.45,0,TAU);ctx.fill()}}
- if(phase==="gone"){ctx.globalAlpha=.2;ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,14*size+Math.sin(age*2)*2,0,TAU);ctx.stroke()}
+ // Bright fireball, hot core and outward sparks make each hit easy to see.
+ if(phase==="dissolve"){const k=clamp((age-.62)/.58,0,1),radius=(10+k*34)*size;ctx.save();ctx.globalAlpha=1-k;ctx.shadowColor="#ff4b1c";ctx.shadowBlur=24;const g=ctx.createRadialGradient(x,y,1,x,y,radius);g.addColorStop(0,"#fffbe0");g.addColorStop(.25,"#ffd45e");g.addColorStop(.62,"#ff6825");g.addColorStop(1,"#ef291b00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,radius,0,TAU);ctx.fill();
+  for(let j=0;j<18;j++){const a=j*2.39996,travel=(8+k*(25+(j%5)*5))*size,px=x+Math.cos(a)*travel,py=y+Math.sin(a)*travel;ctx.globalAlpha=(1-k)*.9;ctx.strokeStyle=j%4===0?"#fff4c8":"#ff6a26";ctx.lineWidth=j%3===0?2.5:1.5;ctx.beginPath();ctx.moveTo(px-Math.cos(a)*7,py-Math.sin(a)*7);ctx.lineTo(px+Math.cos(a)*3,py+Math.sin(a)*3);ctx.stroke()}ctx.restore()}
+ if(phase==="gone"){ctx.globalAlpha=.13;ctx.strokeStyle=warm;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,10*size,0,TAU);ctx.stroke()}
  ctx.restore();
 }
 const mouse={x:0,y:0,tx:0,ty:0,energy:0,active:false},graph={x:0,y:0,tx:0,ty:0,active:false};
@@ -101,7 +91,7 @@ function background(dt=0){
   if(busy){
    if(walker.session!==active){walker.session=active;active.entrySide=walker.u<.5?1:-1;active.relocated=false}
    active.age+=dt;active.phase=servicePhase(active.age);
-   if(active.age>=3.85&&!active.relocated){walker.dir=-active.entrySide;walker.u=active.entrySide>0?1+margin/span:-margin/span;walker.lane=.30+((i+service.completed+2)%5)*.135;walker.angle=walker.dir>0?0:Math.PI;active.relocated=true}
+   if(active.age>=1.2&&!active.relocated){walker.dir=-active.entrySide;walker.u=active.entrySide>0?1+margin/span:-margin/span;walker.lane=.30+((i+service.completed+2)%5)*.135;walker.angle=walker.dir>0?0:Math.PI;active.relocated=true}
    if(active.relocated)walker.u+=walker.dir*dt*120/span;
    if(active.phase==="done"){service.completed++;walker.session=null}
   }else{
@@ -113,7 +103,7 @@ function background(dt=0){
   const visible=x>24&&x<W-24&&y>24&&y<H-24;
   if(!busy&&visible)snapshots.push({id:i,x,y,size});
   let opacity=1;
-  if(busy){const a=active.age;opacity=active.phase==="gone"?0:active.phase==="dissolve"?clamp(1-(a-1.25)/.6,0,1):active.phase==="reform"?clamp((a-3.85)/.6,0,1):1}
+  if(busy){const a=active.age;opacity=active.phase==="gone"?0:active.phase==="dissolve"?clamp(1-(a-.62)/.58,0,1):1}
   if(opacity>0&&x>-margin&&x<W+margin){bg.save();bg.globalAlpha=opacity;spider(bg,x,y,walker.angle,i*.8,size,light,false);bg.restore()}
   if(busy&&active.phase!=="done")scanVisual(bg,x,y,active.age,size,service.device,light);
  }

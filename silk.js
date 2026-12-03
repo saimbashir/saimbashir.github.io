@@ -8,6 +8,19 @@ if(!bg&&!gc)return;
 let W=0,H=0,GW=0,GH=0,hubs=[],grids=[],raf=0,last=0,t=0,heroVisible=true;
 const service=window.__roseService||(window.__roseService={spiders:[],session:null,device:null,completed:0});
 const walkers=new Map();
+
+const soundButton=document.querySelector("#sound");let audio=null,soundEnabled=true,lastShot=0;
+try{soundEnabled=localStorage.getItem("nebula-sound")!=="off"}catch{}
+function updateSoundButton(){if(soundButton){soundButton.textContent=soundEnabled?"Sound on":"Sound off";soundButton.setAttribute("aria-pressed",String(soundEnabled));soundButton.setAttribute("aria-label",soundEnabled?"Turn sound off":"Turn sound on")}}
+function unlockAudio(){if(!soundEnabled)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state==="suspended")audio.resume()}catch{}}
+function playShot(){if(!soundEnabled)return;const now=performance.now();if(now-lastShot<105)return;lastShot=now;unlockAudio();if(!audio||audio.state!=="running")return;try{const start=audio.currentTime,master=audio.createGain();master.gain.setValueAtTime(.0001,start);master.gain.exponentialRampToValueAtTime(.16,start+.006);master.gain.exponentialRampToValueAtTime(.0001,start+.24);master.connect(audio.destination);
+ const osc=audio.createOscillator(),tone=audio.createGain();osc.type="sawtooth";osc.frequency.setValueAtTime(190,start);osc.frequency.exponentialRampToValueAtTime(58,start+.19);tone.gain.setValueAtTime(.72,start);tone.gain.exponentialRampToValueAtTime(.0001,start+.2);osc.connect(tone);tone.connect(master);osc.start(start);osc.stop(start+.21);
+ const sub=audio.createOscillator(),subGain=audio.createGain();sub.type="sine";sub.frequency.setValueAtTime(92,start);sub.frequency.exponentialRampToValueAtTime(38,start+.12);subGain.gain.setValueAtTime(.58,start);subGain.gain.exponentialRampToValueAtTime(.0001,start+.14);sub.connect(subGain);subGain.connect(master);sub.start(start);sub.stop(start+.15);
+ const n=Math.floor(audio.sampleRate*.075),buffer=audio.createBuffer(1,n,audio.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*(1-i/n);const noise=audio.createBufferSource(),filter=audio.createBiquadFilter(),ng=audio.createGain();noise.buffer=buffer;filter.type="lowpass";filter.frequency.setValueAtTime(2400,start);filter.frequency.exponentialRampToValueAtTime(400,start+.075);ng.gain.setValueAtTime(.22,start);ng.gain.exponentialRampToValueAtTime(.0001,start+.075);noise.connect(filter);filter.connect(ng);ng.connect(master);noise.start(start);noise.stop(start+.08)
+ }catch{}}
+if(soundButton){updateSoundButton();soundButton.addEventListener("click",()=>{soundEnabled=!soundEnabled;try{localStorage.setItem("nebula-sound",soundEnabled?"on":"off")}catch{}updateSoundButton();if(soundEnabled)unlockAudio()})}
+addEventListener("pointerdown",unlockAudio,{once:true,passive:true});addEventListener("keydown",unlockAudio,{once:true});service.playShot=playShot;
+
 function turnAngle(from,to,dt){return from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*(1-Math.exp(-dt*7))}
 function servicePhase(age){return age<.035?"aim":age<.16?"fire":age<.48?"dissolve":age<.56?"gone":"done";}
 function scanVisual(ctx,x,y,age,size,device,light){
@@ -122,7 +135,7 @@ function background(dt=0){
   const busy=active&&active.id===i&&active.phase!=="done";
   if(busy){
    if(walker.session!==active){walker.session=active;active.entrySide=walker.u<.5?1:-1;active.relocated=false}
-    active.age+=dt;active.phase=servicePhase(active.age);if(active.age>=.16&&walker.killedSession!==active){walker.killedSession=active;walker.respawnAt=t+9}
+    active.age+=dt;active.phase=servicePhase(active.age);if(active.age>=.035&&!active.shotSounded){active.shotSounded=true;service.playShot?.()}if(active.age>=.16&&walker.killedSession!==active){walker.killedSession=active;walker.respawnAt=t+9}
    if(active.age>=1.2&&!active.relocated){walker.dir=-active.entrySide;walker.u=active.entrySide>0?1+margin/span:-margin/span;walker.lane=.30+((i+service.completed+2)%5)*.135;walker.angle=walker.dir>0?0:Math.PI;active.relocated=true}
    if(active.relocated)walker.u+=walker.dir*dt*120/span;
    if(active.phase==="done"){service.completed++;walker.session=null}

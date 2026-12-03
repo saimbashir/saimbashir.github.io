@@ -9,20 +9,14 @@ let W=0,H=0,GW=0,GH=0,hubs=[],grids=[],raf=0,last=0,t=0,heroVisible=true;
 const service=window.__roseService||(window.__roseService={spiders:[],session:null,device:null,completed:0});
 const walkers=new Map();
 
-const soundButton=document.querySelector("#sound");let audio=null,soundEnabled=true,lastShot=0,queuedShot=false;
+const soundButton=document.querySelector("#sound"),soundTestButton=document.querySelector("#sound-test");let soundEnabled=true,lastShot=0;
+const shotSound=new Audio("assets/blaster.wav");shotSound.preload="auto";
 try{soundEnabled=localStorage.getItem("nebula-sound")!=="off"}catch{}
 function updateSoundButton(){if(soundButton){soundButton.textContent=soundEnabled?"Sound on":"Sound off";soundButton.setAttribute("aria-pressed",String(soundEnabled));soundButton.setAttribute("aria-label",soundEnabled?"Turn sound off":"Turn sound on")}}
-function flushShot(){if(queuedShot&&soundEnabled&&audio?.state==="running"){queuedShot=false;renderShot()}}
-function unlockAudio(){if(!soundEnabled)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio){audio=new AC();audio.addEventListener("statechange",flushShot)}if(audio.state!=="running"){const resumed=audio.resume();if(resumed?.then)resumed.then(flushShot,()=>{})}}catch{}}
-function playShot(){if(!soundEnabled)return;const now=performance.now();if(now-lastShot<105)return;lastShot=now;if(!audio||audio.state!=="running"){queuedShot=true;unlockAudio();return}renderShot()}
-function renderShot(){if(!soundEnabled||!audio||audio.state!=="running")return;try{const start=audio.currentTime,master=audio.createGain();master.gain.setValueAtTime(.0001,start);master.gain.exponentialRampToValueAtTime(.38,start+.006);master.gain.exponentialRampToValueAtTime(.0001,start+.24);master.connect(audio.destination);
- const osc=audio.createOscillator(),tone=audio.createGain();osc.type="sawtooth";osc.frequency.setValueAtTime(190,start);osc.frequency.exponentialRampToValueAtTime(58,start+.19);tone.gain.setValueAtTime(.82,start);tone.gain.exponentialRampToValueAtTime(.0001,start+.2);osc.connect(tone);tone.connect(master);osc.start(start);osc.stop(start+.21);
- const sub=audio.createOscillator(),subGain=audio.createGain();sub.type="sine";sub.frequency.setValueAtTime(92,start);sub.frequency.exponentialRampToValueAtTime(38,start+.12);subGain.gain.setValueAtTime(.64,start);subGain.gain.exponentialRampToValueAtTime(.0001,start+.14);sub.connect(subGain);subGain.connect(master);sub.start(start);sub.stop(start+.15);
- const n=Math.floor(audio.sampleRate*.075),buffer=audio.createBuffer(1,n,audio.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*(1-i/n);const noise=audio.createBufferSource(),filter=audio.createBiquadFilter(),ng=audio.createGain();noise.buffer=buffer;filter.type="lowpass";filter.frequency.setValueAtTime(2400,start);filter.frequency.exponentialRampToValueAtTime(400,start+.075);ng.gain.setValueAtTime(.3,start);ng.gain.exponentialRampToValueAtTime(.0001,start+.075);noise.connect(filter);filter.connect(ng);ng.connect(master);noise.start(start);noise.stop(start+.08)
- }catch{}}
-if(soundButton){updateSoundButton();soundButton.addEventListener("click",()=>{soundEnabled=!soundEnabled;try{localStorage.setItem("nebula-sound",soundEnabled?"on":"off")}catch{}updateSoundButton();if(soundEnabled){unlockAudio();playShot()}})}
-addEventListener("pointerdown",unlockAudio,{once:true,passive:true});addEventListener("keydown",unlockAudio,{once:true});service.playShot=playShot;
-
+function playShot(){if(!soundEnabled)return;const now=performance.now();if(now-lastShot<105)return;lastShot=now;try{const shot=shotSound.cloneNode();shot.preload="auto";const result=shot.play();if(result?.catch)result.catch(()=>{})}catch{}}
+if(soundButton){updateSoundButton();soundButton.addEventListener("click",()=>{soundEnabled=!soundEnabled;try{localStorage.setItem("nebula-sound",soundEnabled?"on":"off")}catch{}updateSoundButton();if(soundEnabled)playShot()})}
+if(soundTestButton)soundTestButton.addEventListener("click",playShot);
+service.playShot=playShot;
 function turnAngle(from,to,dt){return from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*(1-Math.exp(-dt*7))}
 function servicePhase(age){return age<.035?"aim":age<.16?"fire":age<.48?"dissolve":age<.56?"gone":"done";}
 function scanVisual(ctx,x,y,age,size,device,light){

@@ -9,7 +9,7 @@ let W=0,H=0,GW=0,GH=0,hubs=[],grids=[],raf=0,last=0,t=0,heroVisible=true;
 const service=window.__roseService||(window.__roseService={spiders:[],session:null,device:null,completed:0});
 const walkers=new Map();
 
-const soundButton=document.querySelector("#sound");let audio=null,soundEnabled=true,lastShot=0;
+const soundButton=document.querySelector("#sound");let audio=null,soundEnabled=true,lastShot=0,queuedShot=false;
 try{soundEnabled=localStorage.getItem("nebula-sound")!=="off"}catch{}
 function updateSoundButton(){if(soundButton){soundButton.textContent=soundEnabled?"Sound on":"Sound off";soundButton.setAttribute("aria-pressed",String(soundEnabled));soundButton.setAttribute("aria-label",soundEnabled?"Turn sound off":"Turn sound on")}}
 function flushShot(){if(queuedShot&&soundEnabled&&audio?.state==="running"){queuedShot=false;renderShot()}}
